@@ -1,24 +1,24 @@
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import { doDBQuery } from "../utils/db";
 
-const { DB_PREFIX } = useConfig()
+import { sendEmail, notifyUser, emailConstants } from "../utils/email";
+import { activityLog } from "../utils/activity-log";
+
+const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
-		getAll,
-		getCurrent,
-		getOne,
-    editOne,
-    addOne,
-    deleteOne,
-    changeStatus
-}
+	getAll,
+	getCurrent,
+	getOne,
+	editOne,
+	addOne,
+	deleteOne,
+	changeStatus,
+};
 
 async function getAll() {
-	let supportingAppss
+	let supportingAppss;
 
-    const sql = `SELECT
+	const sql = `SELECT
 									supportingApp_id,
 									supportingApp_id as id,
 									supportingApp_name,
@@ -39,14 +39,14 @@ async function getAll() {
                 WHERE
 									deleted = 0
                 ORDER BY
-									id ASC`
+									id ASC`;
 
-    supportingAppss = await doDBQuery(sql)
-    return  supportingAppss
+	supportingAppss = await doDBQuery(sql);
+	return supportingAppss;
 }
 
 async function getCurrent() {
-	let supportingAppss
+	let supportingAppss;
 
 	const sql = `SELECT
 								supportingApp_id,
@@ -71,16 +71,16 @@ async function getCurrent() {
 								AND
 								status = 1
 							ORDER BY
-								id ASC`
+								id ASC`;
 
-	supportingAppss = await doDBQuery(sql)
-	return  supportingAppss
+	supportingAppss = await doDBQuery(sql);
+	return supportingAppss;
 }
 
 async function getOne(id) {
-	let supportingApps
+	let supportingApps;
 
-    const sql = `SELECT
+	const sql = `SELECT
 									supportingApp_id,
 									supportingApp_id as id,
 									supportingApp_name,
@@ -95,25 +95,24 @@ async function getOne(id) {
                 WHERE
 									deleted = 0
 									AND
-									supportingApp_id = ${id}`
+									supportingApp_id = ${id}`;
 
-    supportingApps = await doDBQuery(sql)
+	supportingApps = await doDBQuery(sql);
 
-    return supportingApps[0]
+	return supportingApps[0];
 }
 
 async function editOne({
-		supportingApp_name,
-		supportingApp_description,
-		supportingApp_url,
-		supportingApp_owner,
-		supportingApp_username,
-		supportingApp_password,
-		id
-		})
-{
-	let supportingApps
-    const sql = `UPDATE ${DB_PREFIX}supportingaccts SET
+	supportingApp_name,
+	supportingApp_description,
+	supportingApp_url,
+	supportingApp_owner,
+	supportingApp_username,
+	supportingApp_password,
+	id,
+}) {
+	let supportingApps;
+	const sql = `UPDATE ${DB_PREFIX}supportingaccts SET
 									supportingApp_name = ?,
 									supportingApp_description = ?,
 									supportingApp_url = ?,
@@ -121,19 +120,19 @@ async function editOne({
 									supportingApp_username = ?,
 									supportingApp_password = ?,
 									modified_dt= NOW()
-                WHERE supportingApp_id = ?`
-    const inserts = []
-    inserts.push(
-			supportingApp_name,
-			supportingApp_description,
-			supportingApp_url,
-			supportingApp_owner,
-			supportingApp_username,
-			supportingApp_password,
-			id
-		)
-    supportingApps = await doDBQuery(sql, inserts)
-    return supportingApps
+                WHERE supportingApp_id = ?`;
+	const inserts = [];
+	inserts.push(
+		supportingApp_name,
+		supportingApp_description,
+		supportingApp_url,
+		supportingApp_owner,
+		supportingApp_username,
+		supportingApp_password,
+		id,
+	);
+	supportingApps = await doDBQuery(sql, inserts);
+	return supportingApps;
 }
 
 async function addOne({
@@ -142,11 +141,10 @@ async function addOne({
 	supportingApp_url,
 	supportingApp_owner,
 	supportingApp_username,
-	supportingApp_password
-})
-{
-	let supportingApps
-		const sql = `INSERT INTO ${DB_PREFIX}supportingaccts
+	supportingApp_password,
+}) {
+	let supportingApps;
+	const sql = `INSERT INTO ${DB_PREFIX}supportingaccts
 									SET
 									supportingApp_name = ?,
 									supportingApp_description = ?,
@@ -157,31 +155,37 @@ async function addOne({
 									status = 1,
 									deleted = 0,
 									created_dt = NOW(),
-									modified_dt = NOW()`
-    var inserts = []
-    inserts.push(
-			supportingApp_name,
-			supportingApp_description,
-			supportingApp_url,
-			supportingApp_owner,
-			supportingApp_username,
-			supportingApp_password
-				)
-    supportingApps = await doDBQuery(sql, inserts)
-    return supportingApps
+									modified_dt = NOW()`;
+	var inserts = [];
+	inserts.push(
+		supportingApp_name,
+		supportingApp_description,
+		supportingApp_url,
+		supportingApp_owner,
+		supportingApp_username,
+		supportingApp_password,
+	);
+	supportingApps = await doDBQuery(sql, inserts);
+	return supportingApps;
 }
 
 async function deleteOne(id) {
-	let supportingApps
+	let supportingApps;
 
-    const sql = `UPDATE ${DB_PREFIX}supportingaccts SET deleted = 1, deleted_dt= NOW() WHERE supportingApp_id = ` + id
-    supportingApps = await doDBQuery(sql)
-    return supportingApps
+	const sql =
+		`UPDATE ${DB_PREFIX}supportingaccts SET deleted = 1, deleted_dt= NOW() WHERE supportingApp_id = ` +
+		id;
+	supportingApps = await doDBQuery(sql);
+	return supportingApps;
 }
 
 async function changeStatus({ id, status }) {
-	let supportingApps
-    const sql = `UPDATE ${DB_PREFIX}supportingaccts SET status = "` + status + `" WHERE supportingApp_id = ` + id
-    supportingApps = await doDBQuery(sql)
-    return supportingApps
+	let supportingApps;
+	const sql =
+		`UPDATE ${DB_PREFIX}supportingaccts SET status = "` +
+		status +
+		`" WHERE supportingApp_id = ` +
+		id;
+	supportingApps = await doDBQuery(sql);
+	return supportingApps;
 }

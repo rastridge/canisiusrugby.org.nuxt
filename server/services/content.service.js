@@ -1,9 +1,9 @@
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import { doDBQuery } from "../utils/db";
 
-const { DB_PREFIX } = useConfig()
+// import { sendEmail, notifyUser, emailConstants } from "../utils/email";
+// import { activityLog } from "../utils/activity-log";
+
+const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
 	getAll,
@@ -16,7 +16,7 @@ export default {
 };
 
 async function getAll() {
-	let contents
+	let contents;
 	const sql = `SELECT
 										content_id,
 										content_id as id,
@@ -75,7 +75,7 @@ async function getCustomMenuItems() {
 }
 
 async function getOne(id) {
-	let content
+	let content;
 	const sql = `SELECT
 										content_id,
 										content_id as id,
@@ -108,7 +108,7 @@ async function editOne({
 	content_expire_dt,
 	id,
 }) {
-	let content
+	let content;
 	let sql = `UPDATE ${DB_PREFIX}content SET
 								content_name = ?,
 								content_body = ?,
@@ -125,7 +125,7 @@ async function editOne({
 		content_order,
 		content_release_dt,
 		content_expire_dt,
-		id
+		id,
 	);
 	console.log("inserts", inserts);
 	content = await doDBQuery(sql, inserts);
@@ -140,7 +140,7 @@ async function addOne({
 	content_release_dt,
 	content_expire_dt,
 }) {
-	let content
+	let content;
 	let sql = `INSERT INTO ${DB_PREFIX}content SET
 							content_name = ?,
 							content_body = ?,
@@ -158,7 +158,7 @@ async function addOne({
 		content_body,
 		content_order,
 		content_release_dt,
-		content_expire_dt
+		content_expire_dt,
 	);
 	console.log("inserts", inserts);
 	content = await doDBQuery(sql, inserts);
@@ -167,7 +167,7 @@ async function addOne({
 }
 
 async function deleteOne(id) {
-	let content
+	let content;
 	const sql =
 		`UPDATE ${DB_PREFIX}content SET deleted = 1, deleted_dt= NOW() WHERE content_id = ` +
 		id;
@@ -177,7 +177,7 @@ async function deleteOne(id) {
 }
 
 async function changeStatus({ id, status }) {
-	let content
+	let content;
 	const sql =
 		`UPDATE ${DB_PREFIX}content SET status = "` +
 		status +

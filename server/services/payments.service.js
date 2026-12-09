@@ -1,22 +1,22 @@
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import { doDBQuery } from "../utils/db";
 
-const { DB_PREFIX } = useConfig()
+import { sendEmail, notifyUser, emailConstants } from "../utils/email";
+import { activityLog } from "../utils/activity-log";
+
+const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
-    getAll,
-    getCurrent,
-    getOne,
-    editOne,
-    addOne,
-    deleteOne,
-    changeStatus
-}
+	getAll,
+	getCurrent,
+	getOne,
+	editOne,
+	addOne,
+	deleteOne,
+	changeStatus,
+};
 
 async function getAll() {
-	let payments
+	let payments;
 
 	const sql = `SELECT
 								payment_id,
@@ -37,14 +37,14 @@ async function getAll() {
 							WHERE
 									deleted = 0
 							ORDER BY
-									id DESC`
+									id DESC`;
 
-	payments = await doDBQuery(sql)
-	return  payments
+	payments = await doDBQuery(sql);
+	return payments;
 }
 
 async function getCurrent() {
-	let payments
+	let payments;
 
 	const sql = `SELECT
 								payment_id,
@@ -69,14 +69,14 @@ async function getCurrent() {
 								AND
 								DATEDIFF( CURDATE(), expire_dt)  <=  0
 							ORDER BY
-								id DESC`
+								id DESC`;
 
-	payments = await doDBQuery(sql)
-	return  payments
+	payments = await doDBQuery(sql);
+	return payments;
 }
 
 async function getOne(id) {
-	let payments
+	let payments;
 
 	const sql = `SELECT
 								payment_id,
@@ -96,11 +96,11 @@ async function getOne(id) {
 							WHERE
 								deleted = 0
 								AND
-								payment_id = ${id}`
+								payment_id = ${id}`;
 
-	payments = await doDBQuery(sql)
+	payments = await doDBQuery(sql);
 
-	return payments[0]
+	return payments[0];
 }
 
 async function editOne({
@@ -109,10 +109,9 @@ async function editOne({
 	payment_paypal_button,
 	release_dt,
 	expire_dt,
-	id
-})
-{
-	let payments
+	id,
+}) {
+	let payments;
 	const sql = `UPDATE ${DB_PREFIX}payments SET
 								payment_title = ?,
 								payment_description = ?,
@@ -120,19 +119,19 @@ async function editOne({
 								release_dt = ?,
 								expire_dt = ?,
 								modified_dt= NOW()
-							WHERE payment_id = ?`
-	const inserts = []
+							WHERE payment_id = ?`;
+	const inserts = [];
 	inserts.push(
 		payment_title,
 		payment_description,
 		payment_paypal_button,
 		release_dt,
 		expire_dt,
-		id
-	)
-	payments = await doDBQuery(sql, inserts)
+		id,
+	);
+	payments = await doDBQuery(sql, inserts);
 
-	return payments
+	return payments;
 }
 
 async function addOne({
@@ -140,10 +139,9 @@ async function addOne({
 	payment_description,
 	payment_paypal_button,
 	release_dt,
-	expire_dt
- })
- {
-	let payments
+	expire_dt,
+}) {
+	let payments;
 	const sql = `INSERT INTO ${DB_PREFIX}payments SET
 								payment_title = ?,
 								payment_description = ?,
@@ -153,33 +151,39 @@ async function addOne({
 								status = 1,
 								deleted = 0,
 								created_dt = NOW(),
-								modified_dt = NOW()`
+								modified_dt = NOW()`;
 
-	const inserts = []
+	const inserts = [];
 	inserts.push(
 		payment_title,
 		payment_description,
 		payment_paypal_button,
 		release_dt,
-		expire_dt
-	)
-	payments = await doDBQuery(sql, inserts)
+		expire_dt,
+	);
+	payments = await doDBQuery(sql, inserts);
 
-	return payments
+	return payments;
 }
 
 async function deleteOne(id) {
-	let payments
-	const sql = `UPDATE ${DB_PREFIX}payments SET deleted = 1, deleted_dt= NOW() WHERE payment_id = ` + id
-	payments = await doDBQuery(sql)
+	let payments;
+	const sql =
+		`UPDATE ${DB_PREFIX}payments SET deleted = 1, deleted_dt= NOW() WHERE payment_id = ` +
+		id;
+	payments = await doDBQuery(sql);
 
-	return payments
+	return payments;
 }
 
 async function changeStatus({ id, status }) {
-	let payments
-	const sql = `UPDATE ${DB_PREFIX}payments SET status = "` + status + `" WHERE payment_id = ` + id
-	payments = await doDBQuery(sql)
+	let payments;
+	const sql =
+		`UPDATE ${DB_PREFIX}payments SET status = "` +
+		status +
+		`" WHERE payment_id = ` +
+		id;
+	payments = await doDBQuery(sql);
 
-	return payments
+	return payments;
 }

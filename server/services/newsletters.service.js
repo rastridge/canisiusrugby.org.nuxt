@@ -1,11 +1,17 @@
-import moment from 'moment'
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import moment from "moment";
+import { doDBQuery } from "../utils/db";
 
-const { DB_PREFIX, API_URL } = useConfig()
-const { NEWSLETTER_BEGIN_STYLES, NEWSLETTER_MID_STYLES, NEWSLETTER_END_STYLES, FROM, FROM_NAME } = emailConstants
+import { sendEmail, notifyUser, emailConstants } from "../utils/email";
+import { activityLog } from "../utils/activity-log";
+
+const { DB_PREFIX, API_URL } = useRuntimeConfig();
+const {
+	NEWSLETTER_BEGIN_STYLES,
+	NEWSLETTER_MID_STYLES,
+	NEWSLETTER_END_STYLES,
+	FROM,
+	FROM_NAME,
+} = emailConstants;
 export default {
 	getAll,
 	sendNewsletter,
@@ -19,7 +25,7 @@ export default {
 };
 
 async function getAll() {
-	let newsletter
+	let newsletter;
 	const sql = `SELECT
 								newsletter_id,
 								newsletter_id as id,
@@ -51,9 +57,9 @@ async function sendNewsletter({
 	newsletter_subject,
 	recipients,
 }) {
-	let newsletters
+	let newsletters;
 	const rec_cnt = recipients.length;
-	let recips = 0
+	let recips = 0;
 	recipients.forEach(function (r) {
 		// img src is an Endpoint
 		const trackingpixel = `<img src="${API_URL}/newsletters/track?account_id=${r.account_id}&newsletter_id=${id}" height="1" width="1" alt="" />`;
@@ -70,13 +76,13 @@ async function sendNewsletter({
 				NEWSLETTER_MID_STYLES +
 				newsletter_body_html +
 				accountinfo +
-				NEWSLETTER_END_STYLES
-		}
-		recips++
+				NEWSLETTER_END_STYLES,
+		};
+		recips++;
 		// activityLog('newsletter', 'in sendnewsletter send to', sendTo.to+' '+recips+' '+rec_cnt)
 
 		sendEmail(sendTo);
-	})
+	});
 
 	const sql = `UPDATE ${DB_PREFIX}newsletters
 								SET
@@ -92,7 +98,7 @@ async function sendNewsletter({
 }
 
 async function getOne(id) {
-	let newsletter
+	let newsletter;
 	const sql =
 		`select * from ${DB_PREFIX}newsletters where newsletter_id = ` + id;
 	newsletter = await doDBQuery(sql);
@@ -101,9 +107,13 @@ async function getOne(id) {
 
 /* trackNewsletter */
 async function trackNewsletter(params) {
-	const date = moment().format()
+	const date = moment().format();
 	/*	*/
-	activityLog('trackNewsletter', date + ' newsletter_id=' + params.newsletter_id, 'account_id=' + params.account_id)
+	activityLog(
+		"trackNewsletter",
+		date + " newsletter_id=" + params.newsletter_id,
+		"account_id=" + params.account_id,
+	);
 
 	const conn = await getConnection();
 
@@ -165,7 +175,6 @@ async function trackNewsletter(params) {
 		await conn.commit();
 		await conn.release();
 	} catch (e) {
-
 		// console.log("ROLLBACK");
 		await conn.query("ROLLBACK");
 		await conn.release();
@@ -187,7 +196,7 @@ async function addOne({
 	newsletter_send_complete,
 	newsletter_send_status,
 }) {
-	let newsletter
+	let newsletter;
 	var sql = `INSERT INTO ${DB_PREFIX}newsletters SET
 								newsletter_recipient_type_id = ?,
                 admin_user_id = ?,
@@ -211,7 +220,7 @@ async function addOne({
 		newsletter_sent,
 		newsletter_send,
 		newsletter_send_complete,
-		newsletter_send_status
+		newsletter_send_status,
 	);
 	newsletter = await doDBQuery(sql, inserts);
 	return newsletter;
@@ -229,7 +238,7 @@ async function editOne({
 	newsletter_send_complete,
 	newsletter_send_status,
 }) {
-	let newsletter
+	let newsletter;
 	var sql = `UPDATE ${DB_PREFIX}newsletters SET
 							newsletter_recipient_type_id = ?,
 							admin_user_id = ?,
@@ -253,7 +262,7 @@ async function editOne({
 		newsletter_send,
 		newsletter_send_complete,
 		newsletter_send_status,
-		id
+		id,
 	);
 	newsletter = await doDBQuery(sql, inserts);
 
@@ -261,7 +270,7 @@ async function editOne({
 }
 
 async function deleteOne(id) {
-	let newsletter
+	let newsletter;
 	const sql =
 		`UPDATE ${DB_PREFIX}newsletters SET deleted=1, deleted_dt= NOW() WHERE newsletter_id = ` +
 		id;
@@ -271,7 +280,7 @@ async function deleteOne(id) {
 }
 
 async function changeStatus({ id, status }) {
-	let newsletter
+	let newsletter;
 	const sql =
 		`UPDATE ${DB_PREFIX}newsletters SET status = "` +
 		status +
@@ -283,7 +292,7 @@ async function changeStatus({ id, status }) {
 }
 
 async function getRecipientTypes() {
-	let recipienttypes
+	let recipienttypes;
 	const sql =
 		`SELECT * FROM ` + DB_PREFIX + `newsletter_recipient_types WHERE 1`;
 	recipienttypes = await doDBQuery(sql);

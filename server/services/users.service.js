@@ -1,11 +1,12 @@
-import jwt from 'jsonwebtoken'
-import md5 from 'md5'
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import jwt from "jsonwebtoken";
+import md5 from "md5";
+import { doDBQuery } from "../utils/db";
 
-const { SITE_URL, DB_PREFIX, JWT_SECRET, ORGANIZATION, ORGANIZATION_EMAIL } = useConfig()
+import { sendEmail, notifyUser, emailConstants } from "../utils/email";
+import { activityLog } from "../utils/activity-log";
+
+const { SITE_URL, DB_PREFIX, JWT_SECRET, ORGANIZATION, ORGANIZATION_EMAIL } =
+	useRuntimeConfig();
 
 export default {
 	authenticate,
@@ -29,7 +30,7 @@ export default {
 /***************************************** */
 
 async function _setPerms(aPerms, id) {
-	let sql
+	let sql;
 	sql = `DELETE
             FROM
                 ${DB_PREFIX}admin_perms
@@ -43,7 +44,7 @@ async function _setPerms(aPerms, id) {
 
 	// add new permission record
 	async function myFunction(value, index) {
-	let sql
+		let sql;
 		sql = `INSERT
 								INTO ${DB_PREFIX}admin_perms
 										(
@@ -66,7 +67,7 @@ async function _setPerms(aPerms, id) {
 /***************************************** */
 
 async function _getPerms(id) {
-	let sql, perms
+	let sql, perms;
 	// need this to include app name in perms
 	sql = `SELECT
 								p.admin_perm_id, a.admin_app_id, a.admin_app_name, p.admin_perm, u.admin_user_id
@@ -112,7 +113,7 @@ async function authenticate({ username, password }) {
 				sub: user.admin_user_id,
 				exp: Math.floor(Date.now() / 1000) + 60 * 60 * 60,
 			},
-			JWT_SECRET
+			JWT_SECRET,
 		);
 		// const { admin_user_remind, admin_user_pass, ...userWithoutPassword } = user
 		const { admin_user_pass, ...userWithoutPassword } = user;
@@ -125,7 +126,7 @@ async function authenticate({ username, password }) {
 }
 
 async function getAll() {
-	let users
+	let users;
 	const sql = `select
 									admin_user_name as title,
 									modified_dt as dt,
@@ -150,7 +151,7 @@ async function getAll() {
 /*                                         */
 /***************************************** */
 async function getOne(id) {
-	let user, perms
+	let user, perms;
 	const sql = `SELECT *
 								FROM ${DB_PREFIX}admin_users
 								WHERE admin_user_id = ${id}`;
@@ -164,7 +165,7 @@ async function getOne(id) {
 }
 
 async function deleteOne(id) {
-	let user
+	let user;
 	const sql =
 		`UPDATE ${DB_PREFIX}admin_users
 								SET deleted=1, deleted_dt= NOW()
@@ -341,7 +342,7 @@ async function editOne({ id, username, password, email, perms }) {
 /***************************************** */
 
 async function changeStatus({ id, status }) {
-	let user
+	let user;
 	const sql =
 		`UPDATE ${DB_PREFIX}admin_users SET STATUS = "` +
 		status +
@@ -353,7 +354,7 @@ async function changeStatus({ id, status }) {
 }
 
 async function getApps() {
-	let apps
+	let apps;
 	const sql = `SELECT
                     admin_app_id,
                     admin_app_name
@@ -366,7 +367,7 @@ async function getApps() {
 }
 
 async function getAppPerms() {
-	let perms
+	let perms;
 	const sql = `SELECT
 								admin_perm,
 								admin_app_name,

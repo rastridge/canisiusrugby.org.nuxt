@@ -1,10 +1,10 @@
-import mysql from 'mysql2/promise'
+import mysql from "mysql2/promise";
 
-let pool
+let pool;
 
 export function getPool() {
 	if (!pool) {
-		const { DB_HOST, DB_USER, DB_PASSWORD, DB_DATABASE } = useConfig()
+		const { DB_HOST, DB_USER, DB_PASSWORD, DB_DATABASE } = useRuntimeConfig();
 		pool = mysql.createPool({
 			host: DB_HOST,
 			user: DB_USER,
@@ -12,9 +12,9 @@ export function getPool() {
 			database: DB_DATABASE,
 			waitForConnections: true,
 			connectionLimit: 10,
-		})
+		});
 	}
-	return pool
+	return pool;
 }
 
 /**
@@ -23,15 +23,15 @@ export function getPool() {
  */
 export async function doDBQuery(sql, inserts) {
 	if (inserts) {
-		sql = mysql.format(sql, inserts)
+		sql = mysql.format(sql, inserts);
 	}
-	const [rows] = await getPool().query(sql)
-	return rows
+	const [rows] = await getPool().query(sql);
+	return rows;
 }
 
 /** Get a dedicated connection (for transactions). Caller must release(). */
 export function getConnection() {
-	return getPool().getConnection()
+	return getPool().getConnection();
 }
 
-export { mysql }
+export { mysql };

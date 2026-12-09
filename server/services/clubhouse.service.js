@@ -1,23 +1,22 @@
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import { doDBQuery } from "../utils/db";
+// import { sendEmail, notifyUser, emailConstants } from "../utils/email";
+// import { activityLog } from "../utils/activity-log";
 
-const { DB_PREFIX } = useConfig()
+const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
-    getAll,
-    getOne,
-    editOne,
-    addOne,
-    deleteOne,
-    changeStatus
-}
+	getAll,
+	getOne,
+	editOne,
+	addOne,
+	deleteOne,
+	changeStatus,
+};
 
 async function getAll() {
-	let clubhouses
+	let clubhouses;
 
-    const sql = `SELECT
+	const sql = `SELECT
                     clubhouse_id,
                     clubhouse_id as id,
                     clubhouse_title,
@@ -39,17 +38,16 @@ async function getAll() {
                     AND
                     status = 1
                 ORDER BY
-                    modified_dt DESC`
+                    modified_dt DESC`;
 
-    clubhouses = await doDBQuery(sql)
-    return  clubhouses
+	clubhouses = await doDBQuery(sql);
+	return clubhouses;
 }
 
-
 async function getOne(id) {
-	let clubhouse
+	let clubhouse;
 
-    const sql = `SELECT
+	const sql = `SELECT
 										clubhouse_id,
 										clubhouse_id as id,
 		                clubhouse_title,
@@ -68,16 +66,24 @@ async function getOne(id) {
                 WHERE
                     deleted = 0
                     AND
-                    clubhouse_id = ${id}`
+                    clubhouse_id = ${id}`;
 
-    clubhouse = await doDBQuery(sql)
+	clubhouse = await doDBQuery(sql);
 
-    return clubhouse[0]
+	return clubhouse[0];
 }
 
-async function editOne({ clubhouse_title, clubhouse_description, clubhouse_filepath, clubhouse_category, clubhouse_owner, clubhouse_date, id }) {
-	let contributions
-    var sql = `UPDATE ${DB_PREFIX}clubhouse SET
+async function editOne({
+	clubhouse_title,
+	clubhouse_description,
+	clubhouse_filepath,
+	clubhouse_category,
+	clubhouse_owner,
+	clubhouse_date,
+	id,
+}) {
+	let contributions;
+	var sql = `UPDATE ${DB_PREFIX}clubhouse SET
                         clubhouse_title = ?,
                         clubhouse_description = ?,
                         clubhouse_filepath = ?,
@@ -85,18 +91,33 @@ async function editOne({ clubhouse_title, clubhouse_description, clubhouse_filep
                         clubhouse_owner = ?,
                         clubhouse_date = ?,
                     modified_dt= NOW()
-                WHERE clubhouse_id = ?`
-    var inserts = []
-    inserts.push(clubhouse_title, clubhouse_description, clubhouse_filepath, clubhouse_category, clubhouse_owner, clubhouse_date,  id)
-    contributions = await doDBQuery(sql, inserts)
+                WHERE clubhouse_id = ?`;
+	var inserts = [];
+	inserts.push(
+		clubhouse_title,
+		clubhouse_description,
+		clubhouse_filepath,
+		clubhouse_category,
+		clubhouse_owner,
+		clubhouse_date,
+		id,
+	);
+	contributions = await doDBQuery(sql, inserts);
 
-    return contributions
+	return contributions;
 }
 
-async function addOne({ clubhouse_title, clubhouse_description, clubhouse_filepath, clubhouse_category, clubhouse_owner, clubhouse_date }) {
-	let clubhouse
+async function addOne({
+	clubhouse_title,
+	clubhouse_description,
+	clubhouse_filepath,
+	clubhouse_category,
+	clubhouse_owner,
+	clubhouse_date,
+}) {
+	let clubhouse;
 
-    var sql = `INSERT INTO ${DB_PREFIX}clubhouse SET
+	var sql = `INSERT INTO ${DB_PREFIX}clubhouse SET
                     clubhouse_title = ?,
                     clubhouse_description = ?,
                     clubhouse_filepath = ?,
@@ -106,28 +127,41 @@ async function addOne({ clubhouse_title, clubhouse_description, clubhouse_filepa
                     status = 1,
                     deleted = 0,
                     created_dt = NOW(),
-                    modified_dt = NOW()`
+                    modified_dt = NOW()`;
 
-    var inserts = []
-    inserts.push(clubhouse_title, clubhouse_description, clubhouse_filepath, clubhouse_category, clubhouse_owner, clubhouse_date)
-    clubhouse = await doDBQuery(sql, inserts)
+	var inserts = [];
+	inserts.push(
+		clubhouse_title,
+		clubhouse_description,
+		clubhouse_filepath,
+		clubhouse_category,
+		clubhouse_owner,
+		clubhouse_date,
+	);
+	clubhouse = await doDBQuery(sql, inserts);
 
-    return clubhouse
+	return clubhouse;
 }
 
 async function deleteOne(id) {
-	let clubhouse
+	let clubhouse;
 
-    const sql = `UPDATE ${DB_PREFIX}clubhouse SET deleted = 1, deleted_dt= NOW() WHERE clubhouse_id = ` + id
-    clubhouse = await doDBQuery(sql)
+	const sql =
+		`UPDATE ${DB_PREFIX}clubhouse SET deleted = 1, deleted_dt= NOW() WHERE clubhouse_id = ` +
+		id;
+	clubhouse = await doDBQuery(sql);
 
-    return clubhouse
+	return clubhouse;
 }
 
 async function changeStatus({ id, status }) {
-	let clubhouse
-    const sql = `UPDATE ${DB_PREFIX}clubhouse SET status = "` + status + `" WHERE clubhouse_id = ` + id
-    clubhouse = await doDBQuery(sql)
+	let clubhouse;
+	const sql =
+		`UPDATE ${DB_PREFIX}clubhouse SET status = "` +
+		status +
+		`" WHERE clubhouse_id = ` +
+		id;
+	clubhouse = await doDBQuery(sql);
 
-    return clubhouse
+	return clubhouse;
 }

@@ -1,25 +1,25 @@
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import { doDBQuery } from "../utils/db";
 
-const { DB_PREFIX } = useConfig()
+// import { sendEmail, notifyUser, emailConstants } from "../utils/email";
+// import { activityLog } from "../utils/activity-log";
+
+const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
-    getAll,
-    // getAllCurrent,
-    getTopContributors,
-    getPrevious,
-    getTotal,
-    getYear,
-    getOne,
-    addOne,
-    editOne,
-    deleteOne,
-    changeStatus
-}
+	getAll,
+	// getAllCurrent,
+	getTopContributors,
+	getPrevious,
+	getTotal,
+	getYear,
+	getOne,
+	addOne,
+	editOne,
+	deleteOne,
+	changeStatus,
+};
 async function getAll() {
-	let contributions
+	let contributions;
 
 	const sql = `SELECT
 								c.contribution_id,
@@ -33,12 +33,11 @@ async function getAll() {
 							WHERE
 								c.deleted = 0
 								AND a.account_id = c.account_id
-							ORDER BY dt DESC`
+							ORDER BY dt DESC`;
 
+	contributions = await doDBQuery(sql);
 
-	contributions = await doDBQuery(sql)
-
-	return  contributions
+	return contributions;
 }
 /*
 async function getAllCurrent() {
@@ -68,7 +67,7 @@ async function getAllCurrent() {
 }
 */
 async function getTopContributors() {
-	let contributions
+	let contributions;
 
 	const sql = `SELECT
 					CONCAT(a.member_firstname,' ', a.member_lastname ) as Name,
@@ -85,16 +84,16 @@ async function getTopContributors() {
 					Name
 				ORDER BY
 					Total DESC
-				LIMIT 0, 20`
+				LIMIT 0, 20`;
 
-				// activityLog('contributions', 'in getTop', sql)
+	// activityLog('contributions', 'in getTop', sql)
 
-		contributions = await doDBQuery(sql)
-		return  contributions
+	contributions = await doDBQuery(sql);
+	return contributions;
 }
 
 async function getPrevious(id) {
-	let contributions
+	let contributions;
 
 	const sql = `SELECT
 								c.contribution_id,
@@ -108,13 +107,13 @@ async function getPrevious(id) {
 								c.deleted = 0
 								AND a.account_id = c.account_id
 								AND a.account_id = ${id}
-							ORDER BY dt DESC`
-    contributions = await doDBQuery(sql)
-    return  contributions
+							ORDER BY dt DESC`;
+	contributions = await doDBQuery(sql);
+	return contributions;
 }
 
 async function getTotal(year) {
-	let sql, total
+	let sql, total;
 
 	sql = `SELECT
 						sum(contribution_amount) as Total
@@ -123,16 +122,16 @@ async function getTotal(year) {
 					WHERE
 						deleted = 0
 						AND Status = 1
-						AND YEAR(contribution_date) = ${year}`
+						AND YEAR(contribution_date) = ${year}`;
 
-						// activityLog('contributions', 'in getTotal', sql)
+	// activityLog('contributions', 'in getTotal', sql)
 
-	total = await doDBQuery(sql)
-	return  total[0]
+	total = await doDBQuery(sql);
+	return total[0];
 }
 
 async function getYear(year) {
-	let sql, contributions
+	let sql, contributions;
 
 	sql = `SELECT
 					c.contribution_id,
@@ -162,18 +161,18 @@ async function getYear(year) {
 					AND a.account_id = c.account_id
 					AND YEAR(contribution_date) = ${year}
 				ORDER BY
-					contribution_date DESC`
+					contribution_date DESC`;
 
-					// activityLog('contributions', 'in getYear', sql)
+	// activityLog('contributions', 'in getYear', sql)
 
-	contributions = await doDBQuery(sql)
-	return  contributions
+	contributions = await doDBQuery(sql);
+	return contributions;
 }
 
 async function getOne(id) {
-	let contributions
+	let contributions;
 
-    const sql = `SELECT
+	const sql = `SELECT
 									CONCAT(a.member_firstname,' ', a.member_lastname  ) as contribution_name,
 									c.contribution_date,
 									c.contribution_amount,
@@ -186,14 +185,21 @@ async function getOne(id) {
                 WHERE
 									c.deleted = 0
 									AND a.account_id = c.account_id
-									AND c.contribution_id = ${id}`
+									AND c.contribution_id = ${id}`;
 
-    contributions = await doDBQuery(sql)
-    return contributions[0]
+	contributions = await doDBQuery(sql);
+	return contributions[0];
 }
 
-async function editOne({ contribution_date, contribution_amount, contribution_showName, contribution_showAmount, contribution_comment, id }) {
-	let contributions
+async function editOne({
+	contribution_date,
+	contribution_amount,
+	contribution_showName,
+	contribution_showAmount,
+	contribution_comment,
+	id,
+}) {
+	let contributions;
 	const sql = `UPDATE ${DB_PREFIX}contributions SET
 								contribution_date = ?,
 								contribution_amount = ?,
@@ -201,16 +207,30 @@ async function editOne({ contribution_date, contribution_amount, contribution_sh
 								contribution_showAmount = ?,
 								contribution_comment = ?,
 								modified_dt= NOW()
-							WHERE contribution_id = ?`
+							WHERE contribution_id = ?`;
 
-	let inserts = []
-	inserts.push(contribution_date, contribution_amount, contribution_showName, contribution_showAmount, contribution_comment, id )
-	contributions = await doDBQuery(sql, inserts)
-	return contributions
+	let inserts = [];
+	inserts.push(
+		contribution_date,
+		contribution_amount,
+		contribution_showName,
+		contribution_showAmount,
+		contribution_comment,
+		id,
+	);
+	contributions = await doDBQuery(sql, inserts);
+	return contributions;
 }
 
-async function addOne({ account_id, contribution_date, contribution_amount, contribution_showName, contribution_showAmount, contribution_comment }) {
-	let contributions
+async function addOne({
+	account_id,
+	contribution_date,
+	contribution_amount,
+	contribution_showName,
+	contribution_showAmount,
+	contribution_comment,
+}) {
+	let contributions;
 
 	const sql = `INSERT INTO ${DB_PREFIX}contributions SET
 		account_id = ?,
@@ -220,27 +240,37 @@ async function addOne({ account_id, contribution_date, contribution_amount, cont
 		contribution_showAmount = ?,
 		contribution_comment = ?,
 		created_dt = NOW(),
-		modified_dt= NOW()`
+		modified_dt= NOW()`;
 
-	let inserts = []
-	inserts.push(account_id, contribution_date, contribution_amount, contribution_showName, contribution_showAmount, contribution_comment)
-	contributions = await doDBQuery(sql, inserts)
-	return contributions
+	let inserts = [];
+	inserts.push(
+		account_id,
+		contribution_date,
+		contribution_amount,
+		contribution_showName,
+		contribution_showAmount,
+		contribution_comment,
+	);
+	contributions = await doDBQuery(sql, inserts);
+	return contributions;
 }
 
 async function deleteOne(id) {
-	let contributions
+	let contributions;
 
-    const sql = `UPDATE ${DB_PREFIX}contributions SET deleted = 1, deleted_dt= NOW() WHERE contribution_id = ${id}`
-    contributions = await doDBQuery(sql)
+	const sql = `UPDATE ${DB_PREFIX}contributions SET deleted = 1, deleted_dt= NOW() WHERE contribution_id = ${id}`;
+	contributions = await doDBQuery(sql);
 
-    return contributions
+	return contributions;
 }
 
 async function changeStatus({ id, status }) {
-	let contributions
-    const sql = `UPDATE ${DB_PREFIX}contributions SET status = "` + status + `" WHERE contribution_id = ${id}`
-    contributions = await doDBQuery(sql)
+	let contributions;
+	const sql =
+		`UPDATE ${DB_PREFIX}contributions SET status = "` +
+		status +
+		`" WHERE contribution_id = ${id}`;
+	contributions = await doDBQuery(sql);
 
-    return contributions
+	return contributions;
 }

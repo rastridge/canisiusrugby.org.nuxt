@@ -1,9 +1,9 @@
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import { doDBQuery } from "../utils/db";
 
-const { DB_PREFIX } = useConfig()
+import { sendEmail, notifyUser, emailConstants } from "../utils/email";
+import { activityLog } from "../utils/activity-log";
+
+const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
 	getAll,
@@ -20,13 +20,14 @@ export default {
 	getTeamStatsTotal,
 	getPlayers,
 	deleteOne,
-	changeStatus
-}
+	changeStatus,
+};
 
-async function getAll(sort='DESC') {
-	let sql, games
+async function getAll(sort = "DESC") {
+	let sql, games;
 
-	sql = `SELECT
+	sql =
+		`SELECT
 				game_id,
 				game_id as id,
 				opponent,
@@ -57,14 +58,14 @@ async function getAll(sort='DESC') {
 				AND g.Status = 1
 				AND t.game_type_id = g.game_type_id
 			ORDER BY
-				date ` + sort
+				date ` + sort;
 
-		games = await doDBQuery(sql)
-		return  games
+	games = await doDBQuery(sql);
+	return games;
 }
 
 async function getPrevious(date) {
-	let sql, games
+	let sql, games;
 
 	sql = `SELECT
 						game_id,
@@ -80,16 +81,16 @@ async function getPrevious(date) {
 						AND date < ?
 					ORDER BY
 						date DESC
-					LIMIT 10`
+					LIMIT 10`;
 
-		games = await doDBQuery(sql, [date])
-		return  games
+	games = await doDBQuery(sql, [date]);
+	return games;
 }
 
 async function getYear(year) {
-	let sql, games
+	let sql, games;
 
-	const YEAR2 = parseInt(year) + 1
+	const YEAR2 = parseInt(year) + 1;
 
 	sql = `SELECT
 				game_id,
@@ -123,30 +124,30 @@ async function getYear(year) {
 				AND t.game_type_id = g.game_type_id
 				AND ( YEAR(date) = ${year} OR YEAR(date) = ${YEAR2} )
 			ORDER BY
-				date DESC`
+				date DESC`;
 
-		games = await doDBQuery(sql)
+	games = await doDBQuery(sql);
 
-		return  games
+	return games;
 }
 
 async function getGameTypes() {
-	let sql, gametypes
+	let sql, gametypes;
 
 	sql = `SELECT
 				game_type,
 				game_type_id
 			FROM
 				${DB_PREFIX}stats_game_types
-			WHERE 1`
+			WHERE 1`;
 
-	gametypes = await doDBQuery(sql)
+	gametypes = await doDBQuery(sql);
 
-	return  gametypes
+	return gametypes;
 }
 
 async function getOne(id) {
-	let games
+	let games;
 
 	const sql = `SELECT
 									g.game_id,
@@ -170,26 +171,26 @@ async function getOne(id) {
 									${DB_PREFIX}stats_games g, ${DB_PREFIX}stats_game_types t
 								WHERE
 										g.game_id=${id}
-									AND g.game_type_id = t.game_type_id`
+									AND g.game_type_id = t.game_type_id`;
 
-	games = await doDBQuery(sql)
+	games = await doDBQuery(sql);
 
-	return games[0]
+	return games[0];
 }
 
 /* get adjacent games */
 async function getAdjacent(direction) {
-	let stats
+	let stats;
 
-	let FILTER = ''
-	let FILTER2 = ''
+	let FILTER = "";
+	let FILTER2 = "";
 
-	if(direction == 'next') {
-		FILTER = '>='
-		FILTER2 = 'ASC, KO_time ASC'
+	if (direction == "next") {
+		FILTER = ">=";
+		FILTER2 = "ASC, KO_time ASC";
 	} else {
-		FILTER = '<='
-		FILTER2 = 'DESC, KO_time DESC'
+		FILTER = "<=";
+		FILTER2 = "DESC, KO_time DESC";
 	}
 
 	const sql = `SELECT
@@ -213,14 +214,14 @@ async function getAdjacent(direction) {
 								AND deleted = 0
 							ORDER BY
 								date ${FILTER2}
-							LIMIT 2`
+							LIMIT 2`;
 
-	stats = await doDBQuery(sql)
-	return stats
+	stats = await doDBQuery(sql);
+	return stats;
 }
 
 async function getPlayers(id) {
-	let players
+	let players;
 
 	const sql = `SELECT
 								position_id,
@@ -244,21 +245,21 @@ async function getPlayers(id) {
 								p.deleted=0
 								AND p.game_id=${id}
 							ORDER BY
-								position_id asc`
+								position_id asc`;
 
-	players = await doDBQuery(sql)
-	return players
+	players = await doDBQuery(sql);
+	return players;
 }
 
 async function getPlayerStats(id) {
-	let stats
+	let stats;
 
-	let FILTER = ''
-	if (id == '7' ) {
-		FILTER = ' = 7' ;
+	let FILTER = "";
+	if (id == "7") {
+		FILTER = " = 7";
 	} else {
-		FILTER = ' != 7' ;
-	};
+		FILTER = " != 7";
+	}
 
 	const sql = `SELECT
 								a.member_year as year,
@@ -284,16 +285,16 @@ async function getPlayerStats(id) {
 							GROUP BY
 								p.player_id
 							ORDER BY
-								games desc`
-	stats = await doDBQuery(sql)
-	return stats
+								games desc`;
+	stats = await doDBQuery(sql);
+	return stats;
 }
 // async function getTeamStatsBySeason($aFilter, $aFilter2, $aFilter3) {
 
 async function getTeamStatsBySeason() {
-	let stats
+	let stats;
 
-/*
+	/*
 		//	Game type
 				if ( empty($aFilter)) {
 					$filter = "";
@@ -368,14 +369,14 @@ async function getTeamStatsBySeason() {
 					GROUP BY
 						season
 					ORDER BY
-						year DESC, half ASC`
+						year DESC, half ASC`;
 
-	stats = await doDBQuery(sql)
-	return stats
+	stats = await doDBQuery(sql);
+	return stats;
 }
 
 async function getTeamStatsTotal() {
-	let stats
+	let stats;
 
 	const sql = `SELECT
 						COUNT(game_id) as game_count,
@@ -388,14 +389,14 @@ async function getTeamStatsTotal() {
 						${DB_PREFIX}stats_games g
 					WHERE
 						(t.game_type_id = g.game_type_id )
-						AND Status = 1`
+						AND Status = 1`;
 
-		stats = await doDBQuery(sql)
-		return stats[0]
+	stats = await doDBQuery(sql);
+	return stats[0];
 }
 
 async function playerGamesPlayed(id) {
-	let sql, stats
+	let sql, stats;
 
 	sql = `SELECT
 					a.member_lastname,
@@ -429,21 +430,31 @@ async function playerGamesPlayed(id) {
 					AND
 					g.game_type_id = t.game_type_id
 				ORDER BY
-					g.date DESC`
+					g.date DESC`;
 
-	stats = await doDBQuery(sql)
+	stats = await doDBQuery(sql);
 
-	return stats
+	return stats;
 }
 
-async function addOne({ opponent, referee, venue, comment, date, KO_time, game_type_id, game_level, ptsFor, ptsAgn, game_image, players }) {
-
-
-	const conn = await getConnection()
+async function addOne({
+	opponent,
+	referee,
+	venue,
+	comment,
+	date,
+	KO_time,
+	game_type_id,
+	game_level,
+	ptsFor,
+	ptsAgn,
+	game_image,
+	players,
+}) {
+	const conn = await getConnection();
 
 	try {
-
-		await conn.query('START TRANSACTION')
+		await conn.query("START TRANSACTION");
 
 		let sql = `INSERT INTO ${DB_PREFIX}stats_games SET
 									opponent = ?,
@@ -460,18 +471,30 @@ async function addOne({ opponent, referee, venue, comment, date, KO_time, game_t
 									status = 1,
 									deleted = 0,
 									created_dt = NOW(),
-									modified_dt = NOW()`
+									modified_dt = NOW()`;
 
-		let inserts = []
-		inserts.push(opponent, referee, venue, comment, date, KO_time, game_type_id, game_level, ptsFor, ptsAgn, game_image)
-		sql = mysql.format(sql, inserts)
+		let inserts = [];
+		inserts.push(
+			opponent,
+			referee,
+			venue,
+			comment,
+			date,
+			KO_time,
+			game_type_id,
+			game_level,
+			ptsFor,
+			ptsAgn,
+			game_image,
+		);
+		sql = mysql.format(sql, inserts);
 		// console.log('gothere addOne = sql',sql)
-		const [rows, fields] = await conn.execute(sql)
-		const id = rows.insertId
+		const [rows, fields] = await conn.execute(sql);
+		const id = rows.insertId;
 		// console.log('gothere id = ', id)
 		// add records for 23 players
 		players.forEach(function (player) {
-			let	sql = `INSERT INTO ${DB_PREFIX}stats_player SET
+			let sql = `INSERT INTO ${DB_PREFIX}stats_player SET
 									game_id = ${id},
 									position_id = ?,
 									player_id = ?,
@@ -486,32 +509,53 @@ async function addOne({ opponent, referee, venue, comment, date, KO_time, game_t
 									Status = 1,
 									deleted = 0,
 									modified_dt = NOW(),
-									created_dt = NOW()`
-			let inserts = []
-			inserts.push(player.position_id, player.player_id, player.replaced_by, player.tries, player.assists, player.conv, player.penk, player.dgoal, player.yellow, player.red)
-			const preppedsql = mysql.format(sql, inserts)
-			conn.execute(preppedsql)
+									created_dt = NOW()`;
+			let inserts = [];
+			inserts.push(
+				player.position_id,
+				player.player_id,
+				player.replaced_by,
+				player.tries,
+				player.assists,
+				player.conv,
+				player.penk,
+				player.dgoal,
+				player.yellow,
+				player.red,
+			);
+			const preppedsql = mysql.format(sql, inserts);
+			conn.execute(preppedsql);
 			// console.log('gothere2 preppedsql = ', preppedsql)
-
-		})
-		await conn.commit()
-		await conn.release()
-		return 'commit'
-	}
-	catch(e) {
-		await conn.query('ROLLBACK')
-		await conn.release()
-		return 'rollback'
+		});
+		await conn.commit();
+		await conn.release();
+		return "commit";
+	} catch (e) {
+		await conn.query("ROLLBACK");
+		await conn.release();
+		return "rollback";
 	}
 }
 
-async function editOne({ id,  opponent, referee, venue, comment, date, KO_time, game_type_id, game_level, ptsFor, ptsAgn, game_image, players }) {
-
-	const conn = await getConnection()
+async function editOne({
+	id,
+	opponent,
+	referee,
+	venue,
+	comment,
+	date,
+	KO_time,
+	game_type_id,
+	game_level,
+	ptsFor,
+	ptsAgn,
+	game_image,
+	players,
+}) {
+	const conn = await getConnection();
 
 	try {
-
-		await conn.query('START TRANSACTION')
+		await conn.query("START TRANSACTION");
 
 		let sql = `UPDATE ${DB_PREFIX}stats_games SET
 								opponent = ?,
@@ -529,17 +573,42 @@ async function editOne({ id,  opponent, referee, venue, comment, date, KO_time, 
 								deleted = 0,
 								modified_dt= NOW()
 							WHERE
-								game_id = ?`
+								game_id = ?`;
 
-		let inserts = []
-		inserts.push(opponent, referee, venue, comment, date, KO_time, game_type_id, game_level, ptsFor, ptsAgn, game_image, id)
-		sql = mysql.format(sql, inserts)
-		conn.execute(sql)
+		let inserts = [];
+		inserts.push(
+			opponent,
+			referee,
+			venue,
+			comment,
+			date,
+			KO_time,
+			game_type_id,
+			game_level,
+			ptsFor,
+			ptsAgn,
+			game_image,
+			id,
+		);
+		sql = mysql.format(sql, inserts);
+		conn.execute(sql);
 
 		// add new records for 23 players
 		players.forEach(function (player) {
-			let inserts = []
-			inserts.push(player.player_id, player.replaced_by, player.tries, player.assists, player.conv, player.penk, player.dgoal, player.yellow, player.red, id, player.position_id)
+			let inserts = [];
+			inserts.push(
+				player.player_id,
+				player.replaced_by,
+				player.tries,
+				player.assists,
+				player.conv,
+				player.penk,
+				player.dgoal,
+				player.yellow,
+				player.red,
+				id,
+				player.position_id,
+			);
 
 			let sql = `UPDATE ${DB_PREFIX}stats_player SET
 									player_id = ?,
@@ -553,49 +622,50 @@ async function editOne({ id,  opponent, referee, venue, comment, date, KO_time, 
 									red = ?,
 									modified_dt = NOW()
 								WHERE
-									game_id = ? AND position_id = ?`
+									game_id = ? AND position_id = ?`;
 
-			const preppedsql = mysql.format(sql, inserts)
-			conn.execute(preppedsql)
-		})
-		await conn.commit()
-		await conn.release()
-		return 'committed'
-	} catch(e) {
-		await conn.query('ROLLBACK')
-		await conn.release()
-		return 'ROLLBACK'
+			const preppedsql = mysql.format(sql, inserts);
+			conn.execute(preppedsql);
+		});
+		await conn.commit();
+		await conn.release();
+		return "committed";
+	} catch (e) {
+		await conn.query("ROLLBACK");
+		await conn.release();
+		return "ROLLBACK";
 	}
 }
 
 async function deleteOne(id) {
-
-	const conn = await getConnection()
+	const conn = await getConnection();
 
 	try {
-		await conn.query('START TRANSACTION')
+		await conn.query("START TRANSACTION");
 
-		let sql = `UPDATE ${DB_PREFIX}stats_games SET deleted = 1, deleted_dt = NOW() WHERE game_id = ${id}`
-		conn.execute(sql)
+		let sql = `UPDATE ${DB_PREFIX}stats_games SET deleted = 1, deleted_dt = NOW() WHERE game_id = ${id}`;
+		conn.execute(sql);
 
-		sql = `UPDATE ${DB_PREFIX}stats_player SET deleted = 1, deleted_dt = NOW() WHERE game_id = ${id}`
-		conn.execute(sql)
+		sql = `UPDATE ${DB_PREFIX}stats_player SET deleted = 1, deleted_dt = NOW() WHERE game_id = ${id}`;
+		conn.execute(sql);
 
-		await conn.commit()
-		await conn.release()
-		return 'COMMIT'
-	}
-	catch(e) {
-		await conn.query('ROLLBACK')
-		await conn.release()
-		return 'ROLLBACK'
+		await conn.commit();
+		await conn.release();
+		return "COMMIT";
+	} catch (e) {
+		await conn.query("ROLLBACK");
+		await conn.release();
+		return "ROLLBACK";
 	}
 }
 
 async function changeStatus({ id, status }) {
-	let players
-	const sql = `UPDATE ${DB_PREFIX}stats_games SET status = "` + status + `" WHERE game_id = ${id}`
-	players = await doDBQuery(sql)
+	let players;
+	const sql =
+		`UPDATE ${DB_PREFIX}stats_games SET status = "` +
+		status +
+		`" WHERE game_id = ${id}`;
+	players = await doDBQuery(sql);
 
-	return players
+	return players;
 }

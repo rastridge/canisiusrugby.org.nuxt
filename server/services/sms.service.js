@@ -1,13 +1,20 @@
-import twilio from 'twilio'
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import twilio from "twilio";
+import { doDBQuery } from "../utils/db";
 
-const { API_URL, DB_PREFIX, TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_NUMBER } = useConfig()
+import { sendEmail, notifyUser, emailConstants } from "../utils/email";
+import { activityLog } from "../utils/activity-log";
 
-let _twilioClient
-const getTwilioClient = () => (_twilioClient ??= twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN))
+const {
+	API_URL,
+	DB_PREFIX,
+	TWILIO_ACCOUNT_SID,
+	TWILIO_AUTH_TOKEN,
+	TWILIO_NUMBER,
+} = useRuntimeConfig();
+
+let _twilioClient;
+const getTwilioClient = () =>
+	(_twilioClient ??= twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN));
 export default {
 	getAll,
 	getOne,
@@ -21,7 +28,7 @@ export default {
 };
 
 async function getAll() {
-	let sms
+	let sms;
 	const sql = `SELECT
 								sms_id,
 								sms_id as id,
@@ -48,7 +55,7 @@ async function getAll() {
 	return sms;
 }
 async function getOne(id) {
-	let sms
+	let sms;
 	const sql = `select * from ${DB_PREFIX}sms where sms_id = ` + id;
 
 	sms = await doDBQuery(sql);
@@ -56,7 +63,7 @@ async function getOne(id) {
 }
 
 async function addOne({ sms_member_type_id, sms_subject, sms_body_text }) {
-	let sms
+	let sms;
 	const sql = `INSERT INTO ${DB_PREFIX}sms
 								SET
 									sms_member_type_id = ?,
@@ -74,7 +81,7 @@ async function addOne({ sms_member_type_id, sms_subject, sms_body_text }) {
 }
 
 async function editOne({ sms_member_type_id, sms_subject, sms_body_text, id }) {
-	let sms
+	let sms;
 	const sql = `UPDATE ${DB_PREFIX}sms SET
 								sms_member_type_id = ?,
 								sms_subject = ?,
@@ -90,7 +97,7 @@ async function editOne({ sms_member_type_id, sms_subject, sms_body_text, id }) {
 }
 // need sms_id in parameters list
 async function sendSMS({ id, sms_body_text, sms_recipients }) {
-	let sms
+	let sms;
 	const rec_cnt = sms_recipients.length;
 	sms_recipients.forEach(function (r) {
 		/*
@@ -98,8 +105,8 @@ async function sendSMS({ id, sms_body_text, sms_recipients }) {
 			if (err) throw err;
 		})
 		*/
-		getTwilioClient().messages
-			.create({
+		getTwilioClient()
+			.messages.create({
 				body: sms_body_text,
 				from: TWILIO_NUMBER,
 				statusCallback: `${API_URL}/sms/MessageStatus`,
@@ -123,7 +130,7 @@ async function sendSMS({ id, sms_body_text, sms_recipients }) {
 
 async function messageStatus({ MessageSid, MessageStatus, To }) {
 	// public Twilio callback: values come from the request body, so bind them
-	if (MessageStatus !== 'delivered') return null;
+	if (MessageStatus !== "delivered") return null;
 	const sql = `UPDATE ${DB_PREFIX}accounts
 								SET account_textmsg_opening = NOW()
 								WHERE account_addr_phone = ?`;
@@ -133,7 +140,7 @@ async function messageStatus({ MessageSid, MessageStatus, To }) {
 }
 
 async function deleteOne(id) {
-	let sms
+	let sms;
 	const sql =
 		`UPDATE ${DB_PREFIX}sms SET deleted=1, deleted_dt= NOW() WHERE sms_id=` +
 		id;
@@ -142,7 +149,7 @@ async function deleteOne(id) {
 }
 
 async function changeStatus({ id, status }) {
-	let account
+	let account;
 	const sql =
 		`UPDATE ${DB_PREFIX}sms SET STATUS = "` +
 		status +
@@ -153,7 +160,7 @@ async function changeStatus({ id, status }) {
 }
 
 async function getMemberTypes() {
-	let membertypes
+	let membertypes;
 	const sql = `SELECT * FROM ${DB_PREFIX}member_types WHERE 1`;
 	membertypes = await doDBQuery(sql);
 	return membertypes;

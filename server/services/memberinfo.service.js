@@ -1,11 +1,11 @@
-import pdf from 'pdfjs'
-import * as fonts from 'pdfjs/font/Helvetica'
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import pdf from "pdfjs";
+import * as fonts from "pdfjs/font/Helvetica";
+import { doDBQuery } from "../utils/db";
 
-const { DB_PREFIX } = useConfig()
+// import { sendEmail, notifyUser, emailConstants } from "../utils/email";
+// import { activityLog } from "../utils/activity-log";
+
+const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
 	getAll,
@@ -13,7 +13,7 @@ export default {
 };
 
 async function getAll() {
-	let accounts
+	let accounts;
 	const sql = `SELECT
 					a.account_id,
 					concat(a.member_lastname,", ",a.member_firstname) as name,
@@ -51,7 +51,6 @@ async function getAll() {
 }
 
 async function makeLabels({ labelType, member_type_id }) {
-
 	const sql = `SELECT
 					member_lastname,
 					concat(member_firstname," ",member_lastname) as name,
@@ -85,7 +84,6 @@ async function makeLabels({ labelType, member_type_id }) {
 	});
 
 	if (labelType === "5160") {
-
 		const table = doc.table({
 			widths: [189, 9, 189, 9, 189],
 		});
@@ -158,18 +156,16 @@ async function makeLabels({ labelType, member_type_id }) {
 			addRow5160(labelInfo1, labelInfo2, labelInfo3);
 		}
 	} else if (labelType === "5164") {
-
 		const table = doc.table({
 			widths: [285, 15, 285],
 		});
 
 		const logo = new pdf.Image(
-			Buffer.from(await useStorage('assets:server').getItemRaw('crabbies.jpg'))
+			Buffer.from(await useStorage("assets:server").getItemRaw("crabbies.jpg")),
 		);
 
 		// function addRow ****
 		function addRow5164(labelInfo1, labelInfo2) {
-
 			const options = {
 				minHeight: 240,
 				padding: 15,
@@ -245,7 +241,6 @@ async function makeLabels({ labelType, member_type_id }) {
 			}
 
 			addRow5164(labelInfo1, labelInfo2);
-
 		}
 	}
 

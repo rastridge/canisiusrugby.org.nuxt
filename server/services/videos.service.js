@@ -1,23 +1,23 @@
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import { doDBQuery } from "../utils/db";
 
-const { DB_PREFIX } = useConfig()
+import { sendEmail, notifyUser, emailConstants } from "../utils/email";
+import { activityLog } from "../utils/activity-log";
+
+const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
-    getAll,
-    getOne,
-    editOne,
-    addOne,
-    deleteOne,
-    changeStatus
-}
+	getAll,
+	getOne,
+	editOne,
+	addOne,
+	deleteOne,
+	changeStatus,
+};
 
 async function getAll() {
-	let videos
+	let videos;
 
-    const sql = `SELECT
+	const sql = `SELECT
                     video_id,
                     video_id as id,
                     video_title,
@@ -39,16 +39,16 @@ async function getAll() {
                     AND
                     status = 1
                 ORDER BY
-                    video_event_dt DESC`
+                    video_event_dt DESC`;
 
-    videos = await doDBQuery(sql)
-    return  videos
+	videos = await doDBQuery(sql);
+	return videos;
 }
 
 async function getOne(id) {
-	let video
+	let video;
 
-    const sql = `SELECT
+	const sql = `SELECT
                     video_title,
                     video_synop,
                     video_url,
@@ -64,24 +64,23 @@ async function getOne(id) {
                 WHERE
                     deleted = 0
                     AND
-                    video_id = ${id}`
+                    video_id = ${id}`;
 
-    video = await doDBQuery(sql)
-    return video[0]
+	video = await doDBQuery(sql);
+	return video[0];
 }
 
 async function editOne({
-                    video_title,
-                    video_synop,
-                    video_url,
-                    video_release_dt,
-                    video_event_dt,
-                    video_expire_dt,
-                    id
-                })
-{
-	let video
-    const sql = `UPDATE ${DB_PREFIX}video SET
+	video_title,
+	video_synop,
+	video_url,
+	video_release_dt,
+	video_event_dt,
+	video_expire_dt,
+	id,
+}) {
+	let video;
+	const sql = `UPDATE ${DB_PREFIX}video SET
                 video_title = ?,
                 video_synop = ?,
                 video_url = ?,
@@ -89,33 +88,32 @@ async function editOne({
                 video_event_dt = ?,
                 video_expire_dt = ?,
                 modified_dt = NOW()
-            WHERE video_id = ?`
-    var inserts = []
-    inserts.push(
-            video_title,
-            video_synop,
-            video_url,
-            video_release_dt,
-            video_event_dt,
-            video_expire_dt,
-            id
-        )
-    video = await doDBQuery(sql, inserts)
+            WHERE video_id = ?`;
+	var inserts = [];
+	inserts.push(
+		video_title,
+		video_synop,
+		video_url,
+		video_release_dt,
+		video_event_dt,
+		video_expire_dt,
+		id,
+	);
+	video = await doDBQuery(sql, inserts);
 
-    return video
+	return video;
 }
 
 async function addOne({
-                    video_title,
-                    video_synop,
-                    video_url,
-                    video_release_dt,
-                    video_event_dt,
-                    video_expire_dt
-                })
-{
-	let video
-    const sql = `INSERT INTO ${DB_PREFIX}video SET
+	video_title,
+	video_synop,
+	video_url,
+	video_release_dt,
+	video_event_dt,
+	video_expire_dt,
+}) {
+	let video;
+	const sql = `INSERT INTO ${DB_PREFIX}video SET
                     video_title = ?,
                     video_synop = ?,
                     video_url = ?,
@@ -125,32 +123,38 @@ async function addOne({
                     status = 1,
                     deleted = 0,
                     created_dt = NOW(),
-                    modified_dt = NOW()`
+                    modified_dt = NOW()`;
 
-    var inserts = []
-    inserts.push(
-        video_title,
-        video_synop,
-        video_url,
-        video_release_dt,
-        video_event_dt,
-        video_expire_dt
-)
-    video = await doDBQuery(sql, inserts)
-    return video
+	var inserts = [];
+	inserts.push(
+		video_title,
+		video_synop,
+		video_url,
+		video_release_dt,
+		video_event_dt,
+		video_expire_dt,
+	);
+	video = await doDBQuery(sql, inserts);
+	return video;
 }
 
 async function deleteOne(id) {
-	let video
+	let video;
 
-    const sql = `UPDATE ${DB_PREFIX}video SET deleted = 1, deleted_dt= NOW() WHERE video_id = ` + id
-    video = await doDBQuery(sql)
-    return video
+	const sql =
+		`UPDATE ${DB_PREFIX}video SET deleted = 1, deleted_dt= NOW() WHERE video_id = ` +
+		id;
+	video = await doDBQuery(sql);
+	return video;
 }
 
 async function changeStatus({ id, status }) {
-	let video
-    const sql = `UPDATE ${DB_PREFIX}video SET status = "` + status + `" WHERE video_id = ` + id
-    video = await doDBQuery(sql)
-    return video
+	let video;
+	const sql =
+		`UPDATE ${DB_PREFIX}video SET status = "` +
+		status +
+		`" WHERE video_id = ` +
+		id;
+	video = await doDBQuery(sql);
+	return video;
 }

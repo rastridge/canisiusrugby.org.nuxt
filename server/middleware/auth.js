@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken'
+import jwt from "jsonwebtoken";
 
 // Port of the express-jwt `unless` list from the original API.
 // Everything under /api requires a valid "Authorization: Bearer <token>"
@@ -66,23 +66,29 @@ const PUBLIC_ROUTES = [
 	/^\/votes\/questions\/[^/]+$/,
 	/^\/votes\/allchoices\/\d+$/,
 	/^\/votes\/\d+$/,
-]
+];
 
 export default defineEventHandler((event) => {
-	const pathname = getRequestURL(event).pathname.replace(/\/+/g, '/')
-	if (!pathname.startsWith('/api/')) return
+	const pathname = getRequestURL(event).pathname.replace(/\/+/g, "/");
+	if (!pathname.startsWith("/api/")) return;
 
-	const route = pathname.slice(4).replace(/\/$/, '') || '/'
-	if (PUBLIC_ROUTES.some((re) => re.test(route))) return
+	const route = pathname.slice(4).replace(/\/$/, "") || "/";
+	if (PUBLIC_ROUTES.some((re) => re.test(route))) return;
 
-	const header = getRequestHeader(event, 'authorization') || ''
-	const token = header.startsWith('Bearer ') ? header.slice(7) : null
+	const header = getRequestHeader(event, "authorization") || "";
+	const token = header.startsWith("Bearer ") ? header.slice(7) : null;
 	if (!token) {
-		throw createError({ statusCode: 401, message: 'Your session has expired. Log in again' })
+		throw createError({
+			statusCode: 401,
+			message: "Your session has expired. Log in again",
+		});
 	}
 	try {
-		event.context.user = jwt.verify(token, useConfig().JWT_SECRET)
+		event.context.user = jwt.verify(token, useRuntimeConfig().JWT_SECRET);
 	} catch {
-		throw createError({ statusCode: 401, message: 'Your session has expired. Log in again' })
+		throw createError({
+			statusCode: 401,
+			message: "Your session has expired. Log in again",
+		});
 	}
-})
+});

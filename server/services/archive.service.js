@@ -1,9 +1,7 @@
-import { doDBQuery, getConnection, mysql } from '../utils/db'
-import { useConfig } from '../utils/config'
-import { sendEmail, notifyUser, emailConstants } from '../utils/email'
-import { activityLog } from '../utils/activity-log'
+import { doDBQuery } from "../utils/db";
+// import { sendEmail, notifyUser, emailConstants } from "../utils/email";
 
-const { DB_PREFIX } = useConfig()
+const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
 	getAll,
@@ -15,7 +13,7 @@ export default {
 };
 
 async function getAll() {
-	let archives
+	let archives;
 	const sql = `SELECT
 					archive_id,
 					archive_id as id,
@@ -43,7 +41,7 @@ async function getAll() {
 }
 
 async function getOne(id) {
-	let contributions
+	let contributions;
 	const sql = `SELECT
                     archive_id,
                     archive_title,
@@ -74,7 +72,7 @@ async function editOne({
 	archive_date,
 	id,
 }) {
-	let contributions
+	let contributions;
 	const sql = `UPDATE ${DB_PREFIX}archive SET
                     archive_title = ?,
                     archive_description = ?,
@@ -88,7 +86,7 @@ async function editOne({
 		archive_description,
 		archive_filepath,
 		archive_date,
-		id
+		id,
 	);
 	contributions = await doDBQuery(sql, inserts);
 
@@ -101,7 +99,7 @@ async function addOne({
 	archive_filepath,
 	archive_date,
 }) {
-	let archive
+	let archive;
 	const sql = `INSERT INTO ${DB_PREFIX}archive SET
                     archive_title = ?,
                     archive_description = ?,
@@ -116,7 +114,7 @@ async function addOne({
 		archive_title,
 		archive_description,
 		archive_filepath,
-		archive_date
+		archive_date,
 	);
 	archive = await doDBQuery(sql, inserts);
 
@@ -124,7 +122,7 @@ async function addOne({
 }
 
 async function deleteOne(id) {
-	let archive
+	let archive;
 	const sql =
 		`UPDATE ${DB_PREFIX}archive SET deleted = 1, deleted_dt= NOW() WHERE archive_id = ` +
 		id;
@@ -134,7 +132,7 @@ async function deleteOne(id) {
 }
 
 async function changeStatus({ id, status }) {
-	let archive
+	let archive;
 	const sql =
 		`UPDATE ${DB_PREFIX}archive SET status = "` +
 		status +
