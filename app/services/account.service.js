@@ -1,5 +1,5 @@
-import { API, request } from './api'
-import { authHeader } from '~/helpers'
+import { API, request } from "./api";
+import { authHeader } from "~/helpers";
 
 export const accountService = {
 	getAll,
@@ -18,27 +18,27 @@ export const accountService = {
 	getMemberAdminTypes,
 	deleteOne,
 	changeStatus,
-}
+};
 
 // YES Authorization Required
 
 function deleteOne(id) {
 	const requestOptions = {
-		url: `${API}/accounts/delete/` + id,
-		method: 'GET',
+		url: `/accounts/delete/` + id,
+		method: "GET",
 		headers: authHeader(),
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 
 function changeStatus(id, status) {
 	const requestOptions = {
-		url: `${API}/accounts/status`,
-		method: 'POST',
+		url: `/accounts/status`,
+		method: "POST",
 		headers: authHeader(),
 		data: { id, status },
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 
 function addOne(
@@ -68,11 +68,11 @@ function addOne(
 	member_type_id,
 	member_type2_id,
 	member_admin_type_id,
-	member_admin_type2_id
+	member_admin_type2_id,
 ) {
 	const requestOptions = {
-		url: `${API}/accounts/add`,
-		method: 'POST',
+		url: `/accounts/add`,
+		method: "POST",
 		headers: authHeader(),
 		data: {
 			account_email,
@@ -103,9 +103,9 @@ function addOne(
 			member_admin_type_id,
 			member_admin_type2_id,
 		},
-	}
+	};
 
-	return request(requestOptions)
+	return request(requestOptions);
 }
 
 function addOneByRegister(
@@ -135,11 +135,11 @@ function addOneByRegister(
 	member_type_id,
 	member_type2_id,
 	member_admin_type_id,
-	member_admin_type2_id
+	member_admin_type2_id,
 ) {
 	const requestOptions = {
-		url: `${API}/accounts/addbyregister`,
-		method: 'POST',
+		url: `/accounts/addbyregister`,
+		method: "POST",
 		data: {
 			account_email,
 			account_remind,
@@ -169,8 +169,8 @@ function addOneByRegister(
 			member_admin_type_id,
 			member_admin_type2_id,
 		},
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 
 function editByMember(
@@ -190,11 +190,11 @@ function editByMember(
 	member_show_addr,
 	member_show_phone,
 	newsletter_recipient,
-	sms_recipient
+	sms_recipient,
 ) {
 	const requestOptions = {
-		url: `${API}/accounts/editbymember`,
-		method: 'POST',
+		url: `/accounts/editbymember`,
+		method: "POST",
 		data: {
 			account_email,
 			member_firstname,
@@ -215,8 +215,8 @@ function editByMember(
 
 			id,
 		},
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 
 function editOne(
@@ -248,11 +248,11 @@ function editOne(
 	member_admin_type_id,
 	member_admin_type2_id,
 
-	id
+	id,
 ) {
 	const requestOptions = {
-		url: `${API}/accounts/edit`,
-		method: 'POST',
+		url: `/accounts/edit`,
+		method: "POST",
 		headers: authHeader(),
 		data: {
 			account_email,
@@ -285,90 +285,90 @@ function editOne(
 
 			id,
 		},
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 
 function getAll() {
 	const requestOptions = {
-		url: `${API}/accounts`,
-		method: 'GET',
-	}
-	return request(requestOptions)
+		url: `/accounts`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getMembersOfType(member_type_id) {
 	const requestOptions = {
-		url: `${API}/accounts/type/${member_type_id}`,
-		method: 'GET',
-	}
-	return request(requestOptions)
+		url: `/accounts/type/${member_type_id}`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getMemberTypes() {
 	const requestOptions = {
-		url: `${API}/accounts/membertypes`,
-		method: 'GET',
+		url: `/accounts/membertypes`,
+		method: "GET",
 		headers: authHeader(),
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 
 function getMemberAdminTypes() {
 	const requestOptions = {
-		url: `${API}/accounts/memberadmintypes`,
-		method: 'GET',
+		url: `/accounts/memberadmintypes`,
+		method: "GET",
 		headers: authHeader(),
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 function lookupByEmail(email) {
 	const requestOptions = {
-		url: `${API}/accounts/email/${email}`,
+		url: `/accounts/email/${email}`,
 		headers: authHeader(),
-		method: 'GET',
-	}
-	return request(requestOptions)
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 // NO Authorization Required
 
 function getOne(id) {
 	const requestOptions = {
-		url: `${API}/accounts/` + id,
-		headers: { 'Cache-Control': 'no-store' },
-		method: 'GET',
-	}
-	return request(requestOptions)
+		url: `/accounts/` + id,
+		headers: { "Cache-Control": "no-store" },
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getAllPublic() {
 	const requestOptions = {
-		url: `${API}/accounts/public`,
-		method: 'GET',
-	}
-	return request(requestOptions)
+		url: `/accounts/public`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getOfficers() {
 	const requestOptions = {
-		url: `${API}/accounts/officers`,
-		method: 'GET',
-	}
-	return request(requestOptions)
+		url: `/accounts/officers`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 function getRecentUpdates() {
 	const requestOptions = {
-		url: `${API}/accounts/recent`,
-		method: 'GET',
-	}
-	return request(requestOptions)
+		url: `/accounts/recent`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getWof() {
 	const requestOptions = {
-		url: `${API}/accounts/wof`,
-		method: 'GET',
-	}
-	return request(requestOptions)
+		url: `/accounts/wof`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }

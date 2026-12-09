@@ -1,5 +1,5 @@
-import { API, request } from './api'
-import { authHeader } from '~/helpers'
+import { API, request } from "./api";
+import { authHeader } from "~/helpers";
 
 export const videoService = {
 	getAll,
@@ -7,25 +7,25 @@ export const videoService = {
 	editOne,
 	addOne,
 	deleteOne,
-	changeStatus
-}
+	changeStatus,
+};
 
 // NO Authorization Required
 
 function getAll() {
 	const requestOptions = {
-		url: `${API}/videos`,
-		method: 'GET'
-	}
-	return request(requestOptions)
+		url: `/videos`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getOne(id) {
 	const requestOptions = {
-		url: `${API}/videos/${id}`,
-		method: 'GET'
-	}
-	return request(requestOptions)
+		url: `/videos/${id}`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 // YES Authorization Required
@@ -36,11 +36,11 @@ function addOne(
 	video_url,
 	video_release_dt,
 	video_event_dt,
-	video_expire_dt
+	video_expire_dt,
 ) {
 	const requestOptions = {
-		url: `${API}/videos/add`,
-		method: 'POST',
+		url: `/videos/add`,
+		method: "POST",
 		headers: authHeader(),
 		data: {
 			video_title,
@@ -48,10 +48,10 @@ function addOne(
 			video_url,
 			video_release_dt,
 			video_event_dt,
-			video_expire_dt
-		}
-	}
-	return request(requestOptions)
+			video_expire_dt,
+		},
+	};
+	return request(requestOptions);
 }
 
 function editOne(
@@ -61,11 +61,11 @@ function editOne(
 	video_url,
 	video_release_dt,
 	video_event_dt,
-	video_expire_dt
+	video_expire_dt,
 ) {
 	const requestOptions = {
-		url: `${API}/videos/edit`,
-		method: 'POST',
+		url: `/videos/edit`,
+		method: "POST",
 		headers: authHeader(),
 		data: {
 			video_title,
@@ -74,27 +74,27 @@ function editOne(
 			video_release_dt,
 			video_event_dt,
 			video_expire_dt,
-			id
-		}
-	}
-	return request(requestOptions)
+			id,
+		},
+	};
+	return request(requestOptions);
 }
 
 function deleteOne(id) {
 	const requestOptions = {
-		url: `${API}/videos/delete/` + id,
-		method: 'GET',
-		headers: authHeader()
-	}
-	return request(requestOptions)
+		url: `/videos/delete/` + id,
+		method: "GET",
+		headers: authHeader(),
+	};
+	return request(requestOptions);
 }
 
 function changeStatus(id, status) {
 	const requestOptions = {
-		url: `${API}/videos/status`,
-		method: 'POST',
+		url: `/videos/status`,
+		method: "POST",
 		headers: authHeader(),
-		data: { id, status }
-	}
-	return request(requestOptions)
+		data: { id, status },
+	};
+	return request(requestOptions);
 }

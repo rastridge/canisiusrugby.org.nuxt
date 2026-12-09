@@ -12,6 +12,8 @@ export const API = '/api'
 export async function request({ url, method = 'GET', headers = {}, data, responseType }) {
 	try {
 		return await $fetch(url, {
+			// service urls are relative to the API: '/news' -> '/api/news'
+			baseURL: API,
 			method,
 			// the JWT is sent whenever the admin is logged in
 			headers: { ...authHeader(), ...headers },

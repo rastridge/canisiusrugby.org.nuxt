@@ -53,69 +53,47 @@ export default defineNuxtConfig({
 		id: "G-Z3NSP2KEHY",
 	},
 
-	// Server-only settings. Override any of these at runtime with the matching
-	// NUXT_* environment variable, e.g. dbHost -> NUXT_DB_HOST. See .env.example.
+	// Server-only settings, read with useRuntimeConfig().DB_HOST etc.
+	// Each key is filled at runtime from the env var NUXT_<KEY>
+	// (DB_HOST <- NUXT_DB_HOST). See .env.example.
 	runtimeConfig: {
 		// site
-		NUXT_SITE_URL: "",
-		NUXT_API_URL: "",
-		NUXT_SITE_DIR: "",
+		SITE_URL: "",
+		API_URL: "",
+		SITE_DIR: "",
 		// twilio
-		NUXT_TWILIO_ACCOUNT_SID: "",
-		NUXT_TWILIO_AUTH_TOKEN: "",
-		NUXT_TWILIO_NUMBER: "",
-
+		TWILIO_ACCOUNT_SID: "",
+		TWILIO_AUTH_TOKEN: "",
+		TWILIO_NUMBER: "",
 		// mysql
-		NUXT_DB_HOST: "",
-		NUXT_DB_USER: "",
-		NUXT_DB_PASSWORD: "",
-		NUXT_DB_DATABASE: "",
-		NUXT_DB_PREFIX: "",
-
+		DB_HOST: "",
+		DB_USER: "",
+		DB_PASSWORD: "",
+		DB_DATABASE: "",
+		DB_PREFIX: "",
 		// elastic email
-		NUXT_EE_USERNAME: "",
-		NUXT_EE_API_KEY: "",
-
+		EE_USERNAME: "",
+		EE_API_KEY: "",
 		// jwt (use the same secret as the old API so existing logins stay valid)
-		NUXT_JWT_SECRET: "",
-
+		JWT_SECRET: "",
 		// dreamhost smtp
-		NUXT_DH_SMTP_HOST: "",
-		NUXT_DH_SMTP_PORT: "",
-		NUXT_DH_SMTP_SECURE: "",
-		NUXT_DH_SMTP_USER: "",
-		NUXT_DH_SMTP_PASS: "",
-
-		// apiUrl: '',
-		// siteUrl: '',
-		// siteDir: '',
-		// twilioAccountSid: '',
-		// twilioAuthToken: '',
-		// twilioNumber: '',
-		// dbHost: '',
-		// dbUser: '',
-		// dbPassword: '',
-		// dbDatabase: '',
-		// dbPrefix: '',
-		// eeUsername: '',
-		// eeApiKey: '',
-		// jwtSecret: '',
-		// dhSmtpHost: '',
-		// dhSmtpPort: '465',
-		// dhSmtpSecure: '1',
-		// dhSmtpUser: '',
-		// dhSmtpPass: '',
-		// siteImagePath: '',
-		// tempDir: '',
-		// wof: '',
-		// clubhouse: '',
-		// sponsors: '',
-		// newsNewsletters: '',
-		// siteArchivePath: '',
-		// siteBasePath: '',
-		// logDir: '',
-		// organization: '',
-		// organizationEmail: '',
+		DH_SMTP_HOST: "",
+		DH_SMTP_PORT: 465,
+		DH_SMTP_SECURE: 1,
+		DH_SMTP_USER: "",
+		DH_SMTP_PASS: "",
+		// image / file locations
+		SITE_IMAGE_PATH: "",
+		TEMP_DIR: "",
+		WOF: "",
+		CLUBHOUSE: "",
+		SPONSORS: "",
+		NEWS_NEWSLETTERS: "",
+		SITE_ARCHIVE_PATH: "",
+		SITE_BASE_PATH: "",
+		LOG_DIR: "",
+		ORGANIZATION: "",
+		ORGANIZATION_EMAIL: "",
 		// exposed to the browser (NUXT_PUBLIC_SITE_URL)
 		public: {
 			siteUrl: "https://canisiusrugby.org",
@@ -123,7 +101,6 @@ export default defineNuxtConfig({
 	},
 
 	nitro: {
-		serverAssets: [{ baseName: "server", dir: "./assets" }],
 		routeRules: {
 			// match the express API's nocache middleware
 			"/api/**": { headers: { "cache-control": "no-store" } },

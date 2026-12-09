@@ -1,5 +1,5 @@
-import { API, request } from './api'
-import { authHeader } from '~/helpers'
+import { API, request } from "./api";
+import { authHeader } from "~/helpers";
 
 export const clubhouseService = {
 	getAll,
@@ -7,25 +7,25 @@ export const clubhouseService = {
 	editOne,
 	addOne,
 	deleteOne,
-	changeStatus
-}
+	changeStatus,
+};
 
 // NO Authorization Required
 
 function getAll() {
 	const requestOptions = {
-		url: `${API}/clubhouse`,
-		method: 'GET'
-	}
-	return request(requestOptions)
+		url: `/clubhouse`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getOne(id) {
 	const requestOptions = {
-		url: `${API}/clubhouse/${id}`,
-		method: 'GET'
-	}
-	return request(requestOptions)
+		url: `/clubhouse/${id}`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 // YES Authorization Required
@@ -36,11 +36,11 @@ function addOne(
 	clubhouse_filepath,
 	clubhouse_category,
 	clubhouse_owner,
-	clubhouse_date
+	clubhouse_date,
 ) {
 	const requestOptions = {
-		url: `${API}/clubhouse/add`,
-		method: 'POST',
+		url: `/clubhouse/add`,
+		method: "POST",
 		headers: authHeader(),
 		data: {
 			clubhouse_title,
@@ -48,10 +48,10 @@ function addOne(
 			clubhouse_filepath,
 			clubhouse_category,
 			clubhouse_owner,
-			clubhouse_date
-		}
-	}
-	return request(requestOptions)
+			clubhouse_date,
+		},
+	};
+	return request(requestOptions);
 }
 
 function editOne(
@@ -61,11 +61,11 @@ function editOne(
 	clubhouse_filepath,
 	clubhouse_category,
 	clubhouse_owner,
-	clubhouse_date
+	clubhouse_date,
 ) {
 	const requestOptions = {
-		url: `${API}/clubhouse/edit`,
-		method: 'POST',
+		url: `/clubhouse/edit`,
+		method: "POST",
 		headers: authHeader(),
 		data: {
 			clubhouse_title,
@@ -74,27 +74,27 @@ function editOne(
 			clubhouse_category,
 			clubhouse_owner,
 			clubhouse_date,
-			id
-		}
-	}
-	return request(requestOptions)
+			id,
+		},
+	};
+	return request(requestOptions);
 }
 
 function deleteOne(id) {
 	const requestOptions = {
-		url: `${API}/clubhouse/delete/` + id,
-		method: 'GET',
-		headers: authHeader()
-	}
-	return request(requestOptions)
+		url: `/clubhouse/delete/` + id,
+		method: "GET",
+		headers: authHeader(),
+	};
+	return request(requestOptions);
 }
 
 function changeStatus(id, status) {
 	const requestOptions = {
-		url: `${API}/clubhouse/status`,
-		method: 'POST',
+		url: `/clubhouse/status`,
+		method: "POST",
 		headers: authHeader(),
-		data: { id, status }
-	}
-	return request(requestOptions)
+		data: { id, status },
+	};
+	return request(requestOptions);
 }

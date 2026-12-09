@@ -1,5 +1,5 @@
-import { API, request } from './api'
-import { authHeader } from '~/helpers'
+import { API, request } from "./api";
+import { authHeader } from "~/helpers";
 
 export const contributionService = {
 	getAll,
@@ -12,65 +12,65 @@ export const contributionService = {
 	editOne,
 	addOne,
 	deleteOne,
-	changeStatus
-}
+	changeStatus,
+};
 
 // NO Authorization Required
 
 function getAll() {
 	const requestOptions = {
-		url: `${API}/contributions`,
-		method: 'GET'
-	}
-	return request(requestOptions)
+		url: `/contributions`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getYearContributions(yr) {
 	const requestOptions = {
-		url: `${API}/contributions/year/${yr}`,
-		method: 'GET'
-	}
-	return request(requestOptions)
+		url: `/contributions/year/${yr}`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getTotal(yr) {
 	const requestOptions = {
-		url: `${API}/contributions/total/${yr}`,
-		method: 'GET'
-	}
-	return request(requestOptions)
+		url: `/contributions/total/${yr}`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getAllCurrent() {
 	const requestOptions = {
-		url: `${API}/contributions/current`,
-		method: 'GET'
-	}
-	return request(requestOptions)
+		url: `/contributions/current`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getTopContributors() {
 	const requestOptions = {
-		url: `${API}/contributions/top`,
-		method: 'GET'
-	}
-	return request(requestOptions)
+		url: `/contributions/top`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getOne(id) {
 	const requestOptions = {
-		url: `${API}/contributions/${id}`,
-		method: 'GET'
-	}
-	return request(requestOptions)
+		url: `/contributions/${id}`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getPrevious(id) {
 	const requestOptions = {
-		url: `${API}/contributions/previous/${id}`,
-		method: 'GET'
-	}
-	return request(requestOptions)
+		url: `/contributions/previous/${id}`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 // YES Authorization Required
@@ -81,11 +81,11 @@ function addOne(
 	contribution_amount,
 	contribution_showName,
 	contribution_showAmount,
-	contribution_comment
+	contribution_comment,
 ) {
 	const requestOptions = {
-		url: `${API}/contributions/add`,
-		method: 'POST',
+		url: `/contributions/add`,
+		method: "POST",
 		headers: authHeader(),
 		data: {
 			account_id,
@@ -93,10 +93,10 @@ function addOne(
 			contribution_amount,
 			contribution_showName,
 			contribution_showAmount,
-			contribution_comment
-		}
-	}
-	return request(requestOptions)
+			contribution_comment,
+		},
+	};
+	return request(requestOptions);
 }
 
 function editOne(
@@ -105,11 +105,11 @@ function editOne(
 	contribution_showName,
 	contribution_showAmount,
 	contribution_comment,
-	id
+	id,
 ) {
 	const requestOptions = {
-		url: `${API}/contributions/edit`,
-		method: 'POST',
+		url: `/contributions/edit`,
+		method: "POST",
 		headers: authHeader(),
 		data: {
 			contribution_date,
@@ -117,27 +117,27 @@ function editOne(
 			contribution_showName,
 			contribution_showAmount,
 			contribution_comment,
-			id
-		}
-	}
-	return request(requestOptions)
+			id,
+		},
+	};
+	return request(requestOptions);
 }
 
 function deleteOne(id) {
 	const requestOptions = {
-		url: `${API}/contributions/delete/` + id,
-		method: 'GET',
-		headers: authHeader()
-	}
-	return request(requestOptions)
+		url: `/contributions/delete/` + id,
+		method: "GET",
+		headers: authHeader(),
+	};
+	return request(requestOptions);
 }
 
 function changeStatus(id, status) {
 	const requestOptions = {
-		url: `${API}/contributions/status`,
-		method: 'POST',
+		url: `/contributions/status`,
+		method: "POST",
 		headers: authHeader(),
-		data: { id, status }
-	}
-	return request(requestOptions)
+		data: { id, status },
+	};
+	return request(requestOptions);
 }

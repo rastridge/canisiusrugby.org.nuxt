@@ -1,5 +1,5 @@
-import { API, request } from './api'
-import { authHeader } from '~/helpers'
+import { API, request } from "./api";
+import { authHeader } from "~/helpers";
 
 export const newsletterService = {
 	getAll,
@@ -12,39 +12,39 @@ export const newsletterService = {
 	getRecipientTypes,
 	sendNewsletter,
 	changeStatus,
-}
+};
 
 // NO Authorization Required
 
 function getAll() {
 	const requestOptions = {
-		url: `${API}/newsletters`,
-		method: 'GET',
-	}
-	return request(requestOptions)
+		url: `/newsletters`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 function getAllList() {
 	const requestOptions = {
-		url: `${API}/newsletters/list`,
-		method: 'GET',
-	}
-	return request(requestOptions)
+		url: `/newsletters/list`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function getOne(id) {
 	const requestOptions = {
-		url: `${API}/newsletters/` + id,
-		method: 'GET',
-	}
-	return request(requestOptions)
+		url: `/newsletters/` + id,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 function trackOne() {
 	const requestOptions = {
-		url: `${API}/newsletters/track`,
-		method: 'GET',
-	}
-	return request(requestOptions)
+		url: `/newsletters/track`,
+		method: "GET",
+	};
+	return request(requestOptions);
 }
 
 // YES Authorization Required
@@ -58,11 +58,11 @@ function addOne(
 	newsletter_sent,
 	newsletter_send,
 	newsletter_send_complete,
-	newsletter_send_status
+	newsletter_send_status,
 ) {
 	const requestOptions = {
-		url: `${API}/newsletters/add`,
-		method: 'POST',
+		url: `/newsletters/add`,
+		method: "POST",
 		headers: authHeader(),
 		data: {
 			newsletter_recipient_type_id,
@@ -75,8 +75,8 @@ function addOne(
 			newsletter_send_complete,
 			newsletter_send_status,
 		},
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 
 function editOne(
@@ -89,11 +89,11 @@ function editOne(
 	newsletter_sent,
 	newsletter_send,
 	newsletter_send_complete,
-	newsletter_send_status
+	newsletter_send_status,
 ) {
 	const requestOptions = {
-		url: `${API}/newsletters/edit`,
-		method: 'POST',
+		url: `/newsletters/edit`,
+		method: "POST",
 		headers: authHeader(),
 		data: {
 			id,
@@ -107,47 +107,47 @@ function editOne(
 			newsletter_send_complete,
 			newsletter_send_status,
 		},
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 
 function deleteOne(id) {
 	const requestOptions = {
-		url: `${API}/newsletters/delete/` + id,
-		method: 'GET',
+		url: `/newsletters/delete/` + id,
+		method: "GET",
 		headers: authHeader(),
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 
 function changeStatus(id, status) {
 	const requestOptions = {
-		url: `${API}/newsletters/status`,
-		method: 'POST',
+		url: `/newsletters/status`,
+		method: "POST",
 		headers: authHeader(),
 		data: { id, status },
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 
 function getRecipientTypes() {
 	const requestOptions = {
-		url: `${API}/newsletters/recipienttypes`,
-		method: 'GET',
+		url: `/newsletters/recipienttypes`,
+		method: "GET",
 		headers: authHeader(),
-	}
-	return request(requestOptions)
+	};
+	return request(requestOptions);
 }
 
 function sendNewsletter(
 	id,
 	newsletter_subject,
 	newsletter_body_html,
-	recipients
+	recipients,
 ) {
 	const requestOptions = {
-		url: `${API}/newsletters/send`,
-		method: 'POST',
+		url: `/newsletters/send`,
+		method: "POST",
 		headers: authHeader(),
 		data: {
 			id,
@@ -155,8 +155,8 @@ function sendNewsletter(
 			newsletter_body_html,
 			recipients,
 		},
-	}
+	};
 	// eslint-disable-next-line no-console
 	// console.log({ requestOptions })
-	return request(requestOptions)
+	return request(requestOptions);
 }
