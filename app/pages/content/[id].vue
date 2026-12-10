@@ -8,23 +8,23 @@
 </template>
 
 <script setup>
-import { contentService } from '~/services'
+import { contentService } from "~/services";
 
-const route = useRoute()
+const route = useRoute();
 
-const id = route.params.id
-const item = ref({})
-const error = ref('')
+const id = route.params.id;
+const item = ref({});
+const error = ref("");
 
-useHead({ title: () => item.value.content_name })
+useHead({ title: () => item.content_name });
 
 contentService.getOne(id).then(
 	(data) => {
-		item.value = data
+		item.value = data;
 	},
 	(err) => {
-		error.value = err
-	}
-)
+		error.value = err;
+	},
+);
 </script>
 <style></style>
