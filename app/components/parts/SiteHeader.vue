@@ -14,7 +14,7 @@
 			>
 				<template v-if="labels">Active </template>
 				<img
-					src="https://api.canisiusrugby.org/imgs/social_icons/Facebook.png"
+					src="/imgs/social_icons/Facebook.png"
 					width="100"
 					height="25"
 					alt="facebook"
@@ -27,7 +27,7 @@
 			>
 				<template v-if="labels">Alumni </template>
 				<img
-					src="https://api.canisiusrugby.org/imgs/social_icons/Facebook.png"
+					src="/imgs/social_icons/Facebook.png"
 					width="100"
 					height="25"
 					alt="facebook"
@@ -39,7 +39,7 @@
 				target="_blank"
 			>
 				<img
-					src="https://api.canisiusrugby.org/imgs/social_icons/YouTube.png"
+					src="/imgs/social_icons/YouTube.png"
 					width="100"
 					height="25"
 					alt="youtube"
