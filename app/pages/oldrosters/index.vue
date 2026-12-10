@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<iframe
-			src="https://canisiusrugby.org/old-rosters/home.html"
+			src="https://canisiusrugby.org/old-rosters"
 			width="100%"
 			height="1000px"
 		></iframe>
