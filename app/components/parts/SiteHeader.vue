@@ -55,7 +55,7 @@
 				<div class="text-center">
 					<div class="brand">CANISIUS</div>
 					<img
-						src="https://api.canisiusrugby.org/imgs/crabbies.png"
+						src="/imgs/crabbies.png"
 						alt="Canisius Rugby"
 						class="bflo-logo"
 					/>
