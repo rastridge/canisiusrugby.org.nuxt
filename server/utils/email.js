@@ -42,9 +42,17 @@ export async function sendEmail(sendTo) {
 	const fromEmail = sendTo.from ?? EE_FROM_EMAIL;
 	const Body = [];
 	if (sendTo.body_html)
-		Body.push({ ContentType: "HTML", Charset: "utf-8", Content: sendTo.body_html });
+		Body.push({
+			ContentType: "HTML",
+			Charset: "utf-8",
+			Content: sendTo.body_html,
+		});
 	if (sendTo.body_text)
-		Body.push({ ContentType: "PlainText", Charset: "utf-8", Content: sendTo.body_text });
+		Body.push({
+			ContentType: "PlainText",
+			Charset: "utf-8",
+			Content: sendTo.body_text,
+		});
 	const emailData = {
 		Recipients: { To: [sendTo.to] },
 		Content: {
@@ -96,40 +104,36 @@ function elasticCallback(label, resolve, reject) {
 	};
 }
 
-// helper function to send bulk emails using ElasticEmail API v4
-// used by sendNewsletters and sendEmails
-// Resolves with the API response data; rejects with an h3 error carrying
-// Elastic Email's reason, so it reaches the admin page via apiFetch.
-export async function sendEmailsBulk(emails) {
+/**
+ * Send one message to many recipients in a single Elastic Email v4 call.
+ * The html/text/subject are sent once; Elastic Email fills {field} merge
+ * fields in them from each recipient's Fields.
+ *
+ * @param {{ Email: string, Fields?: Record<string,string> }[]} recipients
+ * @param {{ subject: string, html: string, text?: string }} message
+ * Resolves with the API response; rejects with an h3 502 error carrying
+ * Elastic Email's reason, so it reaches the admin page.
+ */
+export async function sendEmailsBulk(recipients, { subject, html, text }) {
 	const { EE_FROM_NAME, EE_FROM_EMAIL } = useRuntimeConfig();
 	console.log(
-		"sendEmailsBulk: sending to",
-		emails[0]?.Email,
-		"and",
-		emails.length - 1,
-		"more recipients",
+		`sendEmailsBulk: "${subject}" to ${recipients.length} recipients`,
 	);
-	// See https://elasticemail.com/developers/api-libraries/javascript#code-samples-sending-emails-send-bulk-emails
 	const emailsApi = elasticEmailsApi();
-
 	const emailData = {
-		Recipients: emails,
+		Recipients: recipients,
 		Content: {
 			Body: [
-				{
-					ContentType: "HTML",
-					Charset: "utf-8",
-					Content: "{body}",
-				},
+				{ ContentType: "HTML", Charset: "utf-8", Content: html },
 				{
 					ContentType: "PlainText",
 					Charset: "utf-8",
-					Content: "Hi!",
+					Content: text ?? "HTML capable mail reader required",
 				},
 			],
 			// v4 has no separate from-name field; it goes in From as "Name <email>"
 			From: `${EE_FROM_NAME} <${EE_FROM_EMAIL}>`,
-			Subject: "{subject}",
+			Subject: subject,
 		},
 	};
 	return new Promise((resolve, reject) => {

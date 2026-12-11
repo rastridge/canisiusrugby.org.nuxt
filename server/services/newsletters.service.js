@@ -81,65 +81,64 @@ async function getAllCurrent() {
 	return newsletter;
 }
 
+/**
+ * Send a newsletter to the given accounts in one Elastic Email bulk call.
+ * The body is wrapped in the newsletter template, with a tracking pixel whose
+ * account_id is filled per recipient by Elastic Email's {account_id} merge field.
+ */
 async function sendNewsletter({
 	id,
 	newsletter_body_html,
 	newsletter_subject,
-	recipients,
+	recipients = [],
 }) {
-	// extract the email addresses from the recipients array
-	const recips = recipients.map((recipient) => recipient.account_email);
+	// One entry per valid, unique address
+	const seen = new Set();
+	const sendTo = [];
+	for (const { account_id, account_email } of recipients) {
+		const email = String(account_email ?? "").trim();
+		const key = email.toLowerCase();
+		if (!email.includes("@") || seen.has(key)) continue;
+		seen.add(key);
+		sendTo.push({ Email: email, Fields: { account_id: String(account_id) } });
+	}
 
-	const list =
-		// Array.isArray(recipients) ? recipients : String(recipients ?? "").split(",")
-		(Array.isArray(recips) ? recips : String(recips ?? "").split(","))
-			.map((r) => String(r).trim())
-			.filter((r) => r.includes("@"));
-	// if no valid recipients, return 0
-	if (!list.length) {
+	if (!sendTo.length) {
 		console.error(
-			`sendEmails: no valid recipients for "${newsletter_subject}"`,
+			`sendNewsletter: no valid recipients for "${newsletter_subject}"`,
 		);
 		return { success: 0, sentlist: [] };
 	}
-	// const trackingpixel = `<img src="${API_URL}/newsletters/track?account_id=${r.account_id}&newsletter_id=${id}" height="1" width="1" alt="" />`;
-	const trackingpixel = `<img src="${API_URL}/newsletters/track?account_id=1&newsletter_id=${id}" height="1" width="1" alt="" />`;
 
-	const body_html =
+	const newsletterId = encodeURIComponent(id);
+	const trackingPixel = `<img src="${API_URL}/newsletters/track?account_id={account_id}&newsletter_id=${newsletterId}" height="1" width="1" alt="" />`;
+	const html =
 		NEWSLETTER_BEGIN_STYLES +
-		trackingpixel +
+		trackingPixel +
 		NEWSLETTER_MID_STYLES +
 		newsletter_body_html +
 		NEWSLETTER_END_STYLES;
 
-	// One object per recipient, matching the Recipients key in "emailsPost".
-	// Fields fill the {subject} and {body} template values in sendEmailsBulk.
-	// See https://github.com/ElasticEmail/elasticemail-js/blob/master/examples/functions/sendBulkEmails.js
-	const emails = list.map((Email) => ({
-		Email,
-		Fields: { body: body_html, subject: newsletter_subject },
-	}));
-	const rec_cnt = emails.length;
+	await sendEmailsBulk(sendTo, { subject: newsletter_subject, html });
 
-	// activityLog('newsletter', 'in sendnewsletter send to', sendTo.to+' '+recips+' '+rec_cnt)
+	await doDBQuery(
+		`UPDATE ${DB_PREFIX}newsletters
+			SET
+				newsletter_sent = NOW(),
+				newsletter_send = NOW(),
+				newsletter_send_complete = NOW(),
+				newsletter_send_status = 3,
+				newsletter_recp_cnt = ?
+			WHERE newsletter_id = ?`,
+		[sendTo.length, id],
+	);
 
-	// use sendbulk to send all emails,
-	// need to collect all emails and send in one call to avoid hitting ElasticEmail API limits
-	await sendEmailsBulk(emails);
-	// sendEmail(sendTo);
-
-	const sql = `UPDATE ${DB_PREFIX}newsletters
-								SET
-								newsletter_sent = NOW(),
-								newsletter_send = NOW(),
-								newsletter_send_complete = NOW(),
-								newsletter_send_status = 3,
-								newsletter_recp_cnt = ${rec_cnt}
-								WHERE newsletter_id = ${id}`;
-
-	const newsletters = await doDBQuery(sql);
-	// return newsletters;
-	return { success: rec_cnt, sentlist: list };
+	activityLog(
+		"newsletter",
+		`sent newsletter ${id}`,
+		`${sendTo.length} recipients`,
+	);
+	return { success: sendTo.length, sentlist: sendTo.map((r) => r.Email) };
 }
 
 async function getOne(id) {
