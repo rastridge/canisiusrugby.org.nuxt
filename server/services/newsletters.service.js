@@ -1,5 +1,5 @@
 import moment from "moment";
-import { doDBQuery } from "../utils/db";
+// import { doDBQuery } from "../utils/db";
 
 import { sendEmail, notifyUser, emailConstants } from "../utils/email";
 import { activityLog } from "../utils/activity-log";
@@ -87,6 +87,7 @@ async function sendNewsletter({
 	newsletter_subject,
 	recipients,
 }) {
+	// extract the email addresses from the recipients array
 	const recips = recipients.map((recipient) => recipient.account_email);
 
 	const list =
@@ -94,7 +95,7 @@ async function sendNewsletter({
 		(Array.isArray(recips) ? recips : String(recips ?? "").split(","))
 			.map((r) => String(r).trim())
 			.filter((r) => r.includes("@"));
-
+	// if no valid recipients, return 0
 	if (!list.length) {
 		console.error(
 			`sendEmails: no valid recipients for "${newsletter_subject}"`,
