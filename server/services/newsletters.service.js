@@ -89,7 +89,6 @@ async function sendNewsletter({
 }) {
 	const recips = recipients.map((recipient) => recipient.account_email);
 
-	console.log("sendNewsletter: sending to", recips);
 	const list =
 		// Array.isArray(recipients) ? recipients : String(recipients ?? "").split(",")
 		(Array.isArray(recips) ? recips : String(recips ?? "").split(","))
@@ -102,41 +101,24 @@ async function sendNewsletter({
 		);
 		return { success: 0, sentlist: [] };
 	}
+	// const trackingpixel = `<img src="${API_URL}/newsletters/track?account_id=${r.account_id}&newsletter_id=${id}" height="1" width="1" alt="" />`;
+	const trackingpixel = `<img src="${API_URL}/newsletters/track?account_id=1&newsletter_id=${id}" height="1" width="1" alt="" />`;
+
+	const body_html =
+		NEWSLETTER_BEGIN_STYLES +
+		trackingpixel +
+		NEWSLETTER_MID_STYLES +
+		newsletter_body_html +
+		NEWSLETTER_END_STYLES;
 
 	// One object per recipient, matching the Recipients key in "emailsPost".
 	// Fields fill the {subject} and {body} template values in sendEmailsBulk.
 	// See https://github.com/ElasticEmail/elasticemail-js/blob/master/examples/functions/sendBulkEmails.js
 	const emails = list.map((Email) => ({
 		Email,
-		Fields: { body: newsletter_body_html, subject: newsletter_subject },
+		Fields: { body: body_html, subject: newsletter_subject },
 	}));
 	const rec_cnt = emails.length;
-
-	/*
-	let newsletters;
-	const rec_cnt = recipients.length;
-	let recips = 0;
-	recipients.forEach(function (r) {
-		// img src is an Endpoint
-		const trackingpixel = `<img src="${API_URL}/newsletters/track?account_id=${r.account_id}&newsletter_id=${id}" height="1" width="1" alt="" />`;
-		const accountinfo = `<br><hr><br><h4>This is Your Current Contact Info. Please <a href="https://canisiusrugby.org/register/men/${r.account_id}" target="_blank"> update your info if necessary</a></h4><table><tbody><tr><td>${r.member_firstname} ${r.member_lastname}</td></tr><tr><td>${r.account_addr_street}</td></tr><tr><td>${r.account_addr_street_ext}</td></tr><tr><td>${r.account_addr_city}, ${r.account_addr_state} ${r.account_addr_postal}</td></tr><tr><td>${r.account_addr_country}</td></tr><tr><td>${r.account_addr_phone}</td></tr><tr><td>${r.member_year}</td></tr><tr><td>${r.member_prev_club}</td></tr></tbody></table><br><hr><br>`;
-		const sendTo = {
-			from: FROM,
-			fromName: FROM_NAME,
-			to: r.account_email,
-			subject: newsletter_subject,
-			body_text: "HTML capable mail reader required",
-			body_html:
-				NEWSLETTER_BEGIN_STYLES +
-				trackingpixel +
-				NEWSLETTER_MID_STYLES +
-				newsletter_body_html +
-				accountinfo +
-				NEWSLETTER_END_STYLES,
-		};
-		recips++;
-	}
- */
 
 	// activityLog('newsletter', 'in sendnewsletter send to', sendTo.to+' '+recips+' '+rec_cnt)
 
