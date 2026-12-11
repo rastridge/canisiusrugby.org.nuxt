@@ -14,6 +14,7 @@ const {
 } = emailConstants;
 export default {
 	getAll,
+	getAllCurrent,
 	sendNewsletter,
 	trackNewsletter,
 	getOne,
@@ -25,6 +26,33 @@ export default {
 };
 
 async function getAll() {
+	let newsletter;
+	const sql = `SELECT
+										newsletter_id,
+										newsletter_id as id,
+										newsletter_recipient_type_id,
+										admin_user_id,
+										newsletter_subject,
+										newsletter_subject as title,
+										newsletter_sent as sent_dt,
+										status,
+										deleted,
+										deleted_dt,
+										created_dt,
+										modified_dt,
+										modified_dt as dt
+									FROM
+										${DB_PREFIX}newsletters
+									WHERE
+										deleted = 0
+									ORDER BY dt DESC`;
+
+	newsletter = await doDBQuery(sql);
+
+	return newsletter;
+}
+
+async function getAllCurrent() {
 	let newsletter;
 	const sql = `SELECT
 								newsletter_id,
@@ -44,6 +72,8 @@ async function getAll() {
 								${DB_PREFIX}newsletters
 							WHERE
 								deleted = 0
+								AND
+								status = 1
 							ORDER BY dt DESC`;
 
 	newsletter = await doDBQuery(sql);
@@ -57,6 +87,32 @@ async function sendNewsletter({
 	newsletter_subject,
 	recipients,
 }) {
+	const recips = recipients.map((recipient) => recipient.account_email);
+
+	console.log("sendNewsletter: sending to", recips);
+	const list =
+		// Array.isArray(recipients) ? recipients : String(recipients ?? "").split(",")
+		(Array.isArray(recips) ? recips : String(recips ?? "").split(","))
+			.map((r) => String(r).trim())
+			.filter((r) => r.includes("@"));
+
+	if (!list.length) {
+		console.error(
+			`sendEmails: no valid recipients for "${newsletter_subject}"`,
+		);
+		return { success: 0, sentlist: [] };
+	}
+
+	// One object per recipient, matching the Recipients key in "emailsPost".
+	// Fields fill the {subject} and {body} template values in sendEmailsBulk.
+	// See https://github.com/ElasticEmail/elasticemail-js/blob/master/examples/functions/sendBulkEmails.js
+	const emails = list.map((Email) => ({
+		Email,
+		Fields: { body: newsletter_body_html, subject: newsletter_subject },
+	}));
+	const rec_cnt = emails.length;
+
+	/*
 	let newsletters;
 	const rec_cnt = recipients.length;
 	let recips = 0;
@@ -79,10 +135,15 @@ async function sendNewsletter({
 				NEWSLETTER_END_STYLES,
 		};
 		recips++;
-		// activityLog('newsletter', 'in sendnewsletter send to', sendTo.to+' '+recips+' '+rec_cnt)
+	}
+ */
 
-		sendEmail(sendTo);
-	});
+	// activityLog('newsletter', 'in sendnewsletter send to', sendTo.to+' '+recips+' '+rec_cnt)
+
+	// use sendbulk to send all emails,
+	// need to collect all emails and send in one call to avoid hitting ElasticEmail API limits
+	await sendEmailsBulk(emails);
+	// sendEmail(sendTo);
 
 	const sql = `UPDATE ${DB_PREFIX}newsletters
 								SET
@@ -93,8 +154,9 @@ async function sendNewsletter({
 								newsletter_recp_cnt = ${rec_cnt}
 								WHERE newsletter_id = ${id}`;
 
-	newsletters = await doDBQuery(sql);
-	return newsletters;
+	const newsletters = await doDBQuery(sql);
+	// return newsletters;
+	return { success: rec_cnt, sentlist: list };
 }
 
 async function getOne(id) {

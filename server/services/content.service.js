@@ -35,8 +35,6 @@ async function getAll() {
                     ${DB_PREFIX}content
                 WHERE
                     deleted = 0
-                    AND
-                    status = 1
                 ORDER BY
 									dt DESC`;
 

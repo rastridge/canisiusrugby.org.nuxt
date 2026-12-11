@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<AdminHeader title="Add Newsletter" />
-		<p v-if="submitStatus === 'ERROR'" class="error">Please fill the form correctly.</p>
+		<p v-if="submitStatus === 'ERROR'" class="error">{{ error || 'Please fill the form correctly.' }}</p>
 		<p v-if="submitStatus === 'PENDING'">Submitted...</p>
 
 		<form class="form-horizontal">
@@ -76,7 +76,7 @@
 			</div>
 		</form>
 
-		<p v-if="submitStatus === 'ERROR'" class="error">Please fill the form correctly.</p>
+		<p v-if="submitStatus === 'ERROR'" class="error">{{ error || 'Please fill the form correctly.' }}</p>
 		<p v-if="submitStatus === 'PENDING'">Submitted...</p>
 
 		<!-- upload progress -->
@@ -306,12 +306,17 @@ function addNewsletter(send) {
 				id.value = newsletter.insertId
 				if (send === 'sendNow') {
 					sendNewsletter()
+				} else {
+					returnToList()
 				}
-				returnToList()
 			} else {
 				submitStatus.value = 'ERROR'
 				error.value = newsletter.error
 			}
+		})
+		.catch((err) => {
+			submitStatus.value = 'ERROR'
+			error.value = err?.message ?? err
 		})
 }
 
@@ -372,6 +377,9 @@ function sendNewsletter() {
 			submitStatus.value = 'ERROR'
 			error.value = newsletter.error
 		}
+	}).catch((err) => {
+		submitStatus.value = 'ERROR'
+		error.value = err?.message ?? err
 	})
 }
 </script>

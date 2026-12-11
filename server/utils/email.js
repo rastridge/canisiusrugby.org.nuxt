@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import emailConstants from "./email-constants.json";
+import ElasticEmail from "@elasticemail/elasticemail-client";
 
 export { emailConstants };
 
@@ -33,28 +34,109 @@ export function notifyUser(msg, email) {
 	);
 }
 
-/** Send a (bulk) email through the Elastic Email v2 API. */
+/** Send one email (e.g. a ballot) through Elastic Email v4. */
 export async function sendEmail(sendTo) {
-	const { EE_USERNAME, EE_API_KEY } = useRuntimeConfig();
-	const body = new URLSearchParams({
-		username: EE_USERNAME,
-		api_key: EE_API_KEY,
-		from: sendTo.from ?? "",
-		from_name: sendTo.from_name ?? sendTo.fromName ?? "",
-		to: sendTo.to ?? "",
-		subject: sendTo.subject ?? "",
-		body_html: sendTo.body_html ?? "",
-		body_text: sendTo.body_text ?? "",
-		isTransactional: "false",
+	const { EE_FROM_NAME, EE_FROM_EMAIL } = useRuntimeConfig();
+	console.log("sendEmail: sending to", sendTo.to, "subject:", sendTo.subject);
+	const fromName = sendTo.from_name ?? sendTo.fromName ?? EE_FROM_NAME;
+	const fromEmail = sendTo.from ?? EE_FROM_EMAIL;
+	const Body = [];
+	if (sendTo.body_html)
+		Body.push({ ContentType: "HTML", Charset: "utf-8", Content: sendTo.body_html });
+	if (sendTo.body_text)
+		Body.push({ ContentType: "PlainText", Charset: "utf-8", Content: sendTo.body_text });
+	const emailData = {
+		Recipients: { To: [sendTo.to] },
+		Content: {
+			Body,
+			From: `${fromName} <${fromEmail}>`,
+			Subject: sendTo.subject ?? "",
+		},
+	};
+	const emailsApi = elasticEmailsApi();
+	return new Promise((resolve, reject) => {
+		emailsApi.emailsTransactionalPost(
+			emailData,
+			{}, // opts: v4.5 signature is (data, opts, callback)
+			elasticCallback("sendEmail", resolve, reject),
+		);
 	});
-	try {
-		return await $fetch("https://api.elasticemail.com/v2/email/send", {
-			method: "POST",
-			headers: { "Content-Type": "application/x-www-form-urlencoded" },
-			body: body.toString(),
-		});
-	} catch (err) {
-		console.error("sendEmail failed:", err.message);
-		return "Error: " + err.message;
-	}
+}
+
+// Bulk email send
+// Shared Elastic Email v4 setup and error handling for sendEmailsBulk/sendEmail.
+function elasticEmailsApi() {
+	const { EE_API_KEY } = useRuntimeConfig();
+	const defaultClient = ElasticEmail.ApiClient.instance;
+	defaultClient.authentications["apikey"].apiKey = EE_API_KEY;
+	return new ElasticEmail.EmailsApi();
+}
+
+// Turns an emailsApi callback into a Promise that rejects with a 502 carrying
+// Elastic Email's own reason (the superagent error only says "Bad Request").
+function elasticCallback(label, resolve, reject) {
+	return (error, data, response) => {
+		if (error) {
+			const body = response?.body ?? response?.text;
+			const reason =
+				(typeof body === "string"
+					? body
+					: body?.Error || JSON.stringify(body)) || error.message;
+			console.log(`${label} failed:`, error.status, reason);
+			reject(
+				createError({
+					statusCode: 502,
+					message: `Elastic Email error (${error.status ?? "no status"}): ${reason}`,
+				}),
+			);
+			return;
+		}
+		console.log(`${label}: accepted`, data?.TransactionID ?? "");
+		resolve(data);
+	};
+}
+
+// helper function to send bulk emails using ElasticEmail API v4
+// used by sendNewsletters and sendEmails
+// Resolves with the API response data; rejects with an h3 error carrying
+// Elastic Email's reason, so it reaches the admin page via apiFetch.
+export async function sendEmailsBulk(emails) {
+	const { EE_FROM_NAME, EE_FROM_EMAIL } = useRuntimeConfig();
+	console.log(
+		"sendEmailsBulk: sending to",
+		emails[0]?.Email,
+		"and",
+		emails.length - 1,
+		"more recipients",
+	);
+	// See https://elasticemail.com/developers/api-libraries/javascript#code-samples-sending-emails-send-bulk-emails
+	const emailsApi = elasticEmailsApi();
+
+	const emailData = {
+		Recipients: emails,
+		Content: {
+			Body: [
+				{
+					ContentType: "HTML",
+					Charset: "utf-8",
+					Content: "{body}",
+				},
+				{
+					ContentType: "PlainText",
+					Charset: "utf-8",
+					Content: "Hi!",
+				},
+			],
+			// v4 has no separate from-name field; it goes in From as "Name <email>"
+			From: `${EE_FROM_NAME} <${EE_FROM_EMAIL}>`,
+			Subject: "{subject}",
+		},
+	};
+	return new Promise((resolve, reject) => {
+		emailsApi.emailsPost(
+			emailData,
+			{}, // opts: v4.5 signature is (data, opts, callback)
+			elasticCallback("sendEmailsBulk", resolve, reject),
+		);
+	});
 }

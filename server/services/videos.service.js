@@ -7,6 +7,7 @@ const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
 	getAll,
+	getAllCurrent,
 	getOne,
 	editOne,
 	addOne,
@@ -15,6 +16,37 @@ export default {
 };
 
 async function getAll() {
+	let videos;
+
+	const sql = `SELECT
+                    video_id,
+                    video_id as id,
+                    video_title,
+                    video_title as title,
+                    video_synop,
+                    video_url,
+                    video_release_dt,
+                    video_event_dt,
+                    video_expire_dt,
+                    status,
+                    deleted,
+                    created_dt,
+                    modified_dt,
+                    modified_dt as dt
+                FROM
+                    ${DB_PREFIX}video
+                WHERE
+                    deleted = 0
+                    AND
+                    status = 1
+                ORDER BY
+                    video_event_dt DESC`;
+
+	videos = await doDBQuery(sql);
+	return videos;
+}
+
+async function getAllCurrent() {
 	let videos;
 
 	const sql = `SELECT

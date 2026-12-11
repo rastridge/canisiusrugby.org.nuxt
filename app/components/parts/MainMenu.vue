@@ -49,7 +49,7 @@
 				<!-- History -->
 				<BNavItemDropdown text="History">
 					<BDropdownItem to="/oldrosters">Game Rosters 1987-2004</BDropdownItem>
-					<BDropdownItem to="/content/34">Photos</BDropdownItem>
+					<BDropdownItem to="/content/68">Photos</BDropdownItem>
 					<BDropdownItem v-if="videos" to="/video">Videos</BDropdownItem>
 					<BDropdownItem to="/archive/documents"
 						>Document Archives</BDropdownItem

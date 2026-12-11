@@ -74,6 +74,8 @@ export default defineNuxtConfig({
 		// elastic email
 		EE_USERNAME: "",
 		EE_API_KEY: "",
+		EE_FROM_NAME: "",
+		EE_FROM_EMAIL: "",
 		// jwt (use the same secret as the old API so existing logins stay valid)
 		JWT_SECRET: "",
 		// dreamhost smtp

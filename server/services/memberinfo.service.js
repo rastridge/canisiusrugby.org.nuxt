@@ -8,11 +8,11 @@ import { doDBQuery } from "../utils/db";
 const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
-	getAll,
+	getAllCurrent,
 	makeLabels,
 };
 
-async function getAll() {
+async function getAllCurrent() {
 	let accounts;
 	const sql = `SELECT
 					a.account_id,

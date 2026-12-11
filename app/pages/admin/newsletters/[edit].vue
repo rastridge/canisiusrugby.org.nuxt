@@ -2,7 +2,7 @@
 	<div>
 		<AdminHeader title="Edit Newsletter" />
 		<p v-if="submitStatus === 'ERROR'" class="error">
-			Please fill the form correctly.
+			{{ error || "Please fill the form correctly." }}
 		</p>
 		<p v-if="submitStatus === 'PENDING'">Submitted...</p>
 
@@ -129,7 +129,7 @@
 		</form>
 
 		<p v-if="submitStatus === 'ERROR'" class="error">
-			Please fill the form correctly.
+			{{ error || "Please fill the form correctly." }}
 		</p>
 		<p v-if="submitStatus === 'PENDING'">Submitted...</p>
 
@@ -407,12 +407,17 @@ function editNewsletter(send) {
 			if (!newsletter.error) {
 				if (send === "sendNow") {
 					sendNewsletter();
+				} else {
+					returnToList();
 				}
-				returnToList();
 			} else {
 				submitStatus.value = "ERROR";
 				error.value = newsletter.error;
 			}
+		})
+		.catch((err) => {
+			submitStatus.value = "ERROR";
+			error.value = err?.message ?? err;
 		});
 }
 
@@ -495,6 +500,10 @@ function sendNewsletter() {
 				submitStatus.value = "ERROR";
 				error.value = newsletter.error;
 			}
+		})
+		.catch((err) => {
+			submitStatus.value = "ERROR";
+			error.value = err?.message ?? err;
 		});
 }
 </script>

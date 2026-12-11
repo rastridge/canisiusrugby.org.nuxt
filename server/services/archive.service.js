@@ -32,8 +32,6 @@ async function getAll() {
 					${DB_PREFIX}archive
 			WHERE
 					deleted = 0
-					AND
-					status = 1
 			ORDER BY
 					archive_date ASC`;
 	archives = await doDBQuery(sql);

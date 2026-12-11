@@ -7,7 +7,7 @@ const { DB_PREFIX } = useRuntimeConfig();
 
 export default {
 	getAll,
-	// getAllCurrent,
+	getAllCurrent,
 	getTopContributors,
 	getPrevious,
 	getTotal,
@@ -39,10 +39,9 @@ async function getAll() {
 
 	return contributions;
 }
-/*
-async function getAllCurrent() {
 
-    const sql = `SELECT
+async function getAllCurrent() {
+	const sql = `SELECT
 									contribution_id,
 									contribution_id as id,
 									title,
@@ -60,12 +59,11 @@ async function getAllCurrent() {
 									AND
 									DATEDIFF( CURDATE(), expire_dt)  <=  0
 
-                ORDER BY dt DESC`
+                ORDER BY dt DESC`;
 
-    contributions = await doDBQuery(sql)
-    return  contributions
+	contributions = await doDBQuery(sql);
+	return contributions;
 }
-*/
 async function getTopContributors() {
 	let contributions;
 

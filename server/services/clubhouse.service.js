@@ -35,8 +35,6 @@ async function getAll() {
                     ${DB_PREFIX}clubhouse
                 WHERE
                     deleted = 0
-                    AND
-                    status = 1
                 ORDER BY
                     modified_dt DESC`;
 

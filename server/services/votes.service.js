@@ -9,6 +9,7 @@ const { FROM, FROM_NAME } = emailConstants;
 
 export default {
 	getAll,
+	getAllCurrent,
 	getOne,
 	addOne,
 	editOne,
@@ -37,6 +38,28 @@ async function getAll() {
 								modified_dt as dt
 					FROM ${DB_PREFIX}votes
 					WHERE deleted = 0
+					ORDER BY modified_dt DESC`;
+
+	votes = await doDBQuery(sql);
+
+	return votes;
+}
+async function getAllCurrent() {
+	let votes;
+	const sql = `SELECT
+								vote_id,
+								vote_id as id,
+								vote_question,
+								vote_question as title,
+								vote_vote_cnt,
+								status,
+								deleted,
+								deleted_dt,
+								created_dt,
+								modified_dt,
+								modified_dt as dt
+					FROM ${DB_PREFIX}votes
+					WHERE deleted = 0 AND status = 1
 					ORDER BY modified_dt DESC`;
 
 	votes = await doDBQuery(sql);
@@ -246,7 +269,7 @@ async function sendBallot({ email }) {
 		body_text: textBody,
 	};
 
-	const result = sendEmail(sendTo);
+	return sendEmail(sendTo);
 }
 
 async function getQuestions(account_email) {

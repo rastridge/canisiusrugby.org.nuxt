@@ -17,6 +17,9 @@ const getTwilioClient = () =>
 	(_twilioClient ??= twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN));
 export default {
 	getAll,
+	getAllCurrent,
+	sendSMS,
+	messageStatus,
 	getOne,
 	addOne,
 	editOne,
@@ -49,6 +52,35 @@ async function getAll() {
 								modified_dt as dt
 							FROM ${DB_PREFIX}sms
 							WHERE deleted = 0
+							ORDER BY modified_dt DESC`;
+
+	sms = await doDBQuery(sql);
+	return sms;
+}
+
+async function getAllCurrent() {
+	let sms;
+	const sql = `SELECT
+								sms_id,
+								sms_id as id,
+								sms_member_type_id,
+								sms_subject,
+								sms_subject as title,
+								sms_body_text,
+								sms_sent,
+								sms_send_complete,
+								sms_recp_cnt,
+								sms_err_cnt,
+								sms_send_status,
+								status,
+								deleted,
+								deleted_dt,
+								created_dt,
+								modified_dt,
+								modified_dt as dt
+							FROM ${DB_PREFIX}sms
+							WHERE deleted = 0
+							AND status = 1
 							ORDER BY modified_dt DESC`;
 
 	sms = await doDBQuery(sql);
