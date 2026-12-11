@@ -1,5 +1,4 @@
 import moment from "moment";
-// import { doDBQuery } from "../utils/db";
 
 import { sendEmail, notifyUser, emailConstants } from "../utils/email";
 import { activityLog } from "../utils/activity-log";
@@ -133,11 +132,11 @@ async function sendNewsletter({
 		[sendTo.length, id],
 	);
 
-	activityLog(
+	/* 	activityLog(
 		"newsletter",
 		`sent newsletter ${id}`,
 		`${sendTo.length} recipients`,
-	);
+	); */
 	return { success: sendTo.length, sentlist: sendTo.map((r) => r.Email) };
 }
 
@@ -152,13 +151,13 @@ async function getOne(id) {
 /* trackNewsletter */
 async function trackNewsletter(params) {
 	const date = moment().format();
-	/*	*/
+	/*
 	activityLog(
 		"trackNewsletter",
 		date + " newsletter_id=" + params.newsletter_id,
 		"account_id=" + params.account_id,
 	);
-
+	*/
 	const conn = await getConnection();
 
 	try {

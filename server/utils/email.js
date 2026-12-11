@@ -37,7 +37,7 @@ export function notifyUser(msg, email) {
 /** Send one email (e.g. a ballot) through Elastic Email v4. */
 export async function sendEmail(sendTo) {
 	const { EE_FROM_NAME, EE_FROM_EMAIL } = useRuntimeConfig();
-	console.log("sendEmail: sending to", sendTo.to, "subject:", sendTo.subject);
+	// console.log("sendEmail: sending to", sendTo.to, "subject:", sendTo.subject);
 	const fromName = sendTo.from_name ?? sendTo.fromName ?? EE_FROM_NAME;
 	const fromEmail = sendTo.from ?? EE_FROM_EMAIL;
 	const Body = [];
@@ -90,7 +90,7 @@ function elasticCallback(label, resolve, reject) {
 				(typeof body === "string"
 					? body
 					: body?.Error || JSON.stringify(body)) || error.message;
-			console.log(`${label} failed:`, error.status, reason);
+			console.error(`${label} failed:`, error.status, reason);
 			reject(
 				createError({
 					statusCode: 502,
@@ -116,9 +116,7 @@ function elasticCallback(label, resolve, reject) {
  */
 export async function sendEmailsBulk(recipients, { subject, html, text }) {
 	const { EE_FROM_NAME, EE_FROM_EMAIL } = useRuntimeConfig();
-	console.log(
-		`sendEmailsBulk: "${subject}" to ${recipients.length} recipients`,
-	);
+
 	const emailsApi = elasticEmailsApi();
 	const emailData = {
 		Recipients: recipients,
