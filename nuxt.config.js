@@ -61,6 +61,7 @@ export default defineNuxtConfig({
 		SITE_URL: "",
 		API_URL: "",
 		SITE_DIR: "",
+		SITE: "",
 		// twilio
 		TWILIO_ACCOUNT_SID: "",
 		TWILIO_AUTH_TOKEN: "",

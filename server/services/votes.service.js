@@ -3,7 +3,7 @@ import { doDBQuery } from "../utils/db";
 import { sendEmail, notifyUser, emailConstants } from "../utils/email";
 import { activityLog } from "../utils/activity-log";
 
-const { SITE_URL, DB_PREFIX, ORGANIZATION } = useRuntimeConfig();
+const { SITE, DB_PREFIX, ORGANIZATION } = useRuntimeConfig();
 const { FROM, FROM_NAME } = emailConstants;
 // const sendElasticEmail = require("_helpers/elastic-email");
 
@@ -242,7 +242,7 @@ async function sendBallot({ email }) {
 	const textBody =
 		ORGANIZATION +
 		"\r\n Go here to vote:\r\n\r\n" +
-		`<a href="${SITE_URL}/admin/votes/form?account_email=` +
+		`<a href="${SITE}/admin/votes/form?account_email=` +
 		email +
 		" \r\n" +
 		"Heads up: There may be more than one available question on which to vote. If so, the next question will come up when the current one is submitted.\r\n" +
@@ -256,7 +256,7 @@ async function sendBallot({ email }) {
 		"Your vote is final once you hit Submit" +
 		"<br>" +
 		"<br>" +
-		`<a href="${SITE_URL}/admin/votes/form?account_email=` +
+		`<a href="${SITE}/admin/votes/form?account_email=` +
 		email +
 		'">Start Voting Here</></h3>';
 
