@@ -99,7 +99,7 @@ function elasticCallback(label, resolve, reject) {
 			);
 			return;
 		}
-		console.log(`${label}: accepted`, data?.TransactionID ?? "");
+		// console.log(`${label}: accepted`, data?.TransactionID ?? "");
 		resolve(data);
 	};
 }

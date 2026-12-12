@@ -8,8 +8,6 @@ const {
 	NEWSLETTER_BEGIN_STYLES,
 	NEWSLETTER_MID_STYLES,
 	NEWSLETTER_END_STYLES,
-	FROM,
-	FROM_NAME,
 } = emailConstants;
 export default {
 	getAll,
@@ -111,6 +109,7 @@ async function sendNewsletter({
 
 	const newsletterId = encodeURIComponent(id);
 	const trackingPixel = `<img src="${API_URL}/newsletters/track?account_id={account_id}&newsletter_id=${newsletterId}" height="1" width="1" alt="" />`;
+	// console.log("trackingPixel:", trackingPixel);
 	const html =
 		NEWSLETTER_BEGIN_STYLES +
 		trackingPixel +
