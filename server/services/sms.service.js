@@ -1,8 +1,4 @@
 import twilio from "twilio";
-import { doDBQuery } from "../utils/db";
-
-import { sendEmail, notifyUser, emailConstants } from "../utils/email";
-import { activityLog } from "../utils/activity-log";
 
 const {
 	API_URL,
@@ -128,36 +124,86 @@ async function editOne({ sms_member_type_id, sms_subject, sms_body_text, id }) {
 	return sms;
 }
 // need sms_id in parameters list
-async function sendSMS({ id, sms_body_text, sms_recipients }) {
-	let sms;
-	const rec_cnt = sms_recipients.length;
-	sms_recipients.forEach(function (r) {
-		/*
-		fs.appendFile('/home/rastridge/api.canisiusrugby.org/logs/sendSMS.txt', id+' ' + r.account_addr_phone +'\n', function (err) {
-			if (err) throw err;
-		})
-		*/
-		getTwilioClient()
-			.messages.create({
+// Twilio only accepts E.164 numbers (+17165551234). Older accounts may hold
+// "716-555-1234" style numbers, so assume North America for 10/11 digits.
+function toE164(phone) {
+	const raw = String(phone ?? "").trim();
+	const digits = raw.replace(/\D/g, "");
+	if (raw.startsWith("+") && digits.length >= 8) return `+${digits}`;
+	if (digits.length === 10) return `+1${digits}`;
+	if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
+	return null;
+}
+
+/**
+ * Text sms_body_text to each recipient and wait for Twilio to accept them.
+ * Resolves with { sent, failed: [{ to, error }], skipped } for the admin popup;
+ * rejects (502) with Twilio's reason only if nothing was sent.
+ */
+async function sendSMS({ id, sms_body_text, sms_recipients = [] }) {
+	const numbers = [
+		...new Set(sms_recipients.map((r) => toE164(r.account_addr_phone))),
+	].filter(Boolean);
+	const skipped = sms_recipients.length - numbers.length;
+
+	if (!numbers.length) {
+		throw createError({
+			statusCode: 400,
+			message: `No valid phone numbers among ${sms_recipients.length} recipients`,
+		});
+	}
+
+	const client = getTwilioClient();
+	const results = await Promise.allSettled(
+		numbers.map((to) =>
+			client.messages.create({
 				body: sms_body_text,
 				from: TWILIO_NUMBER,
 				statusCallback: `${API_URL}/sms/MessageStatus`,
-				to: r.account_addr_phone,
-			})
-			.then((message) => console.log("SMS status=", message.status))
-			.catch((err) => console.error("SMS send failed:", err.message));
-	});
+				to,
+			}),
+		),
+	);
 
-	const sql = `UPDATE ${DB_PREFIX}sms
-								SET
-									sms_send_status = 3,
-									sms_sent = NOW(),
-									sms_send_complete = NOW(),
-									sms_recp_cnt = ${rec_cnt}
-								WHERE sms_id = ${id}`;
+	const failures = results
+		.map((r, i) =>
+			r.status === "rejected" ? { to: numbers[i], reason: r.reason } : null,
+		)
+		.filter(Boolean);
+	const sent = numbers.length - failures.length;
+	for (const f of failures) {
+		console.error("SMS send failed:", f.to, f.reason?.code, f.reason?.message);
+	}
+	activityLog(
+		"sms",
+		`sent sms ${id}`,
+		`${sent} sent, ${failures.length} failed, ${skipped} skipped`,
+	);
 
-	sms = await doDBQuery(sql);
-	return sms;
+	if (!sent) {
+		const { code, message } = failures[0].reason ?? {};
+		throw createError({
+			statusCode: 502,
+			message: `Twilio error${code ? ` ${code}` : ""}: ${message ?? "unknown"}`,
+		});
+	}
+
+	await doDBQuery(
+		`UPDATE ${DB_PREFIX}sms
+			SET
+				sms_send_status = 3,
+				sms_sent = NOW(),
+				sms_send_complete = NOW(),
+				sms_recp_cnt = ?
+			WHERE sms_id = ?`,
+		[sent, id],
+	);
+
+	return {
+		sent,
+		failed: failures.map((f) => ({ to: f.to, error: f.reason?.message })),
+		skipped,
+	};
 }
 
 async function messageStatus({ MessageSid, MessageStatus, To }) {

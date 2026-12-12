@@ -2,7 +2,7 @@
 	<div class="smsedit">
 		<AdminHeader title="SMS Add" />
 		<p v-if="submitStatus === 'ERROR'" :class="{ error: submitStatus === 'ERROR' }">
-			Please fill the form correctly.
+			{{ error || 'Please fill the form correctly.' }}
 		</p>
 		<form class="form-horizontal">
 			<div class="mb-3">
@@ -167,12 +167,16 @@ function addSMS(send) {
 			id.value = sms.insertId
 			if (send === 'sendNow') {
 				sendSMS()
+			} else {
+				returnToList()
 			}
-			returnToList()
 		} else {
 			submitStatus.value = 'ERROR'
 			error.value = sms.error
 		}
+	}).catch((err) => {
+		submitStatus.value = 'ERROR'
+		error.value = err?.message ?? err
 	})
 }
 
@@ -189,13 +193,38 @@ function sendSMS() {
 
 	const filteredAccounts = filterItems(accounts.value, form.sms_member_type_id)
 
-	smsService.sendSMS(id.value, form.sms_body_text, filteredAccounts).then((sms) => {
-		if (!sms?.error) {
-			returnToList()
-		} else {
-			submitStatus.value = 'ERROR'
-			error.value = sms.error
-		}
+	dialog.show({
+		title: 'Sending text messages…',
+		text: `<p>Sending to ${filteredAccounts.length} recipients. Please wait.</p>`,
+		buttons: [],
 	})
+
+	smsService
+		.sendSMS(id.value, form.sms_body_text, filteredAccounts)
+		.then((sms) => {
+			dialog.show({
+				title: sms.failed?.length ? 'Text messages sent, with errors' : 'Text messages sent',
+				text: smsResultHtml(sms),
+				buttons: [
+					{
+						title: 'OK',
+						default: true,
+						handler: () => {
+							dialog.hide()
+							returnToList()
+						},
+					},
+				],
+			})
+		})
+		.catch((err) => {
+			submitStatus.value = 'ERROR'
+			error.value = err?.message ?? err
+			dialog.show({
+				title: 'Text messages not sent',
+				text: smsErrorHtml(err),
+				buttons: [{ title: 'OK', default: true, handler: () => dialog.hide() }],
+			})
+		})
 }
 </script>
